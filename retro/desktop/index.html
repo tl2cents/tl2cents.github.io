@@ -357,17 +357,28 @@ permalink: /retro/desktop/
                 <input type="search" id="blogs-search-input" class="blogs-search-input" autocomplete="off" spellcheck="false" placeholder="Search posts…" data-placeholder-en="Search posts…" data-placeholder-zh="搜索文章…" aria-label="Search posts" aria-controls="blogs-note-list">
                 <button type="button" id="blogs-search-clear" class="blogs-search-clear" aria-label="Clear search" hidden>×</button>
               </div>
-              <select id="blogs-filter-select" class="blogs-filter-select" aria-label="Filter posts by tag or topic" aria-controls="blogs-note-list">
-                <option value="" data-world-en="All tags" data-world-zh="全部标签">All tags</option>
-                <optgroup id="blogs-tag-options" label="Tags"></optgroup>
-                <optgroup id="blogs-topic-options" label="Topics">
-                  <option value="topic:theory" data-world-en="Cryptanalysis" data-world-zh="密码分析">Cryptanalysis</option>
-                  <option value="topic:zkp" data-world-en="ZKP" data-world-zh="零知识">ZKP</option>
-                  <option value="topic:pqc" data-world-en="PQC &amp; Math" data-world-zh="后量子">PQC &amp; Math</option>
-                  <option value="topic:ctf" data-world-en="CTF" data-world-zh="CTF 题解">CTF</option>
-                  <option value="topic:notes" data-world-en="Essays" data-world-zh="随笔">Essays</option>
-                </optgroup>
-              </select>
+              <div class="blogs-tag-picker" id="blogs-tag-picker">
+                <input type="text" id="blogs-filter-input" class="blogs-filter-input" role="combobox" aria-label="Filter posts by tag or topic" aria-autocomplete="list" aria-controls="blogs-filter-list" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="All tags">
+                <button type="button" id="blogs-filter-clear" class="blogs-search-clear" aria-label="Clear tag filter" hidden>×</button>
+                <svg class="blogs-filter-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-down"></use></svg>
+                <div class="blogs-filter-popup" id="blogs-filter-popup" hidden>
+                  <div id="blogs-filter-list" role="listbox" aria-label="Tags and topics">
+                    <div id="blogs-filter-all" class="blogs-filter-option" role="option" aria-selected="true" data-blog-filter="" data-world-en="All tags" data-world-zh="全部标签">All tags</div>
+                    <div id="blogs-tag-options" role="group" aria-label="Tags">
+                      <div class="blogs-filter-group-title" aria-hidden="true" data-world-en="Tags" data-world-zh="标签">Tags</div>
+                    </div>
+                    <div id="blogs-topic-options" role="group" aria-label="Topics">
+                      <div class="blogs-filter-group-title" aria-hidden="true" data-world-en="Topics" data-world-zh="主题">Topics</div>
+                      <div id="blogs-topic-theory" class="blogs-filter-option" role="option" data-blog-filter="topic:theory" data-world-en="Cryptanalysis" data-world-zh="密码分析">Cryptanalysis</div>
+                      <div id="blogs-topic-zkp" class="blogs-filter-option" role="option" data-blog-filter="topic:zkp" data-world-en="ZKP" data-world-zh="零知识">ZKP</div>
+                      <div id="blogs-topic-pqc" class="blogs-filter-option" role="option" data-blog-filter="topic:pqc" data-world-en="PQC &amp; Math" data-world-zh="后量子">PQC &amp; Math</div>
+                      <div id="blogs-topic-ctf" class="blogs-filter-option" role="option" data-blog-filter="topic:ctf" data-world-en="CTF" data-world-zh="CTF 题解">CTF</div>
+                      <div id="blogs-topic-notes" class="blogs-filter-option" role="option" data-blog-filter="topic:notes" data-world-en="Essays" data-world-zh="随笔">Essays</div>
+                    </div>
+                  </div>
+                  <p class="blogs-filter-empty" id="blogs-filter-empty" role="status" data-world-en="No matching tags or topics." data-world-zh="没有匹配的标签或主题。" hidden>No matching tags or topics.</p>
+                </div>
+              </div>
             </div>
             <div class="blogs-note-list" id="blogs-note-list" role="listbox" aria-label="Blog articles">
               {% for post in blogs %}

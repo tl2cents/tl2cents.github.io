@@ -484,6 +484,10 @@
     if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
     if (event.data?.type === 'tang:computer-overview') showComputer();
     if (event.data?.type === 'tang:desktop-ready') checkDesktopDocument();
+    if (event.data?.type === 'tang:toggle-desktop-fullscreen' && studio3D && !mobile.matches) {
+      const view = root.dataset.computerView;
+      if (view === 'screen' || view === 'desktop') setMode(view === 'screen' ? 'desktop' : 'screen', true);
+    }
   });
 
   const loadDeadline = setTimeout(() => { if (!loaded && error) error.hidden = false; }, 15000);

@@ -8,7 +8,7 @@ const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 const index = read('retro/desktop/index.html');
 
 // Offline event/DOM fixture: selectors, ancestry, focus, right-click menu & user folders.
-function desktopHarness({ width = 800, height = 600, viewport } = {}) {
+function desktopHarness({ width = 800, height = 600, viewport, studioView } = {}) {
   let document, selection = '', topSurface, language = 'en';
   const storage = new Map();
 
@@ -76,10 +76,16 @@ function desktopHarness({ width = 800, height = 600, viewport } = {}) {
       if (key.startsWith('data-')) this.dataset[key.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = String(value);
     }
     getAttribute(key) { return this.attrs[key]; }
+    removeAttribute(key) { delete this.attrs[key]; }
     hasAttribute(key) { return key in this.attrs; }
     getClientRects() { for (let node = this; node; node = node.parent) if (node.hidden) return []; return [this.getBoundingClientRect()]; }
     getBoundingClientRect() { return this.bounds || { left: 20, top: 80, width: 440, height: 300, bottom: 380 }; }
-    focus() { document.activeElement = this; dispatch('focusin', this); }
+    focus() {
+      if (document.activeElement === this) return;
+      document.activeElement = this;
+      dispatch('focus', this);
+      dispatch('focusin', this);
+    }
     select() {}
     addEventListener(type, fn, options = {}) {
       const entries = this.listeners.get(type) || [];
@@ -149,11 +155,18 @@ function desktopHarness({ width = 800, height = 600, viewport } = {}) {
         'data-placeholder-zh': '搜索文章…'
       }, search);
       make('button', { id: 'blogs-search-clear', hidden: '' }, search);
-      const filter = make('select', { id: 'blogs-filter-select' }, search);
-      make('option', { value: '' }, filter);
-      make('optgroup', { id: 'blogs-tag-options', label: 'Tags' }, filter);
-      const topics = make('optgroup', { id: 'blogs-topic-options', label: 'Topics' }, filter);
-      for (const cat of ['zkp', 'pqc', 'ctf']) make('option', { value: `topic:${cat}` }, topics);
+      const picker = make('div', { id: 'blogs-tag-picker' }, search);
+      make('input', { id: 'blogs-filter-input', role: 'combobox', 'aria-expanded': 'false' }, picker);
+      make('button', { id: 'blogs-filter-clear', hidden: '' }, picker);
+      const popup = make('div', { id: 'blogs-filter-popup', hidden: '' }, picker);
+      const filter = make('div', { id: 'blogs-filter-list', role: 'listbox' }, popup);
+      make('div', { id: 'blogs-filter-empty', hidden: '' }, popup);
+      make('div', { id: 'blogs-filter-all', 'data-blog-filter': '', 'data-world-en': 'All tags', 'data-world-zh': '全部标签' }, filter);
+      make('div', { id: 'blogs-tag-options' }, filter);
+      const topics = make('div', { id: 'blogs-topic-options' }, filter);
+      for (const [cat, en, zh] of [['zkp', 'ZKP', '零知识'], ['pqc', 'PQC & Math', '后量子'], ['ctf', 'CTF', 'CTF 题解']]) {
+        make('div', { id: `blogs-topic-${cat}`, 'data-blog-filter': `topic:${cat}`, 'data-world-en': en, 'data-world-zh': zh }, topics);
+      }
       const noteList = make('div', { id: 'blogs-note-list' }, win);
       const samplePosts = [
         {
@@ -293,8 +306,16 @@ function desktopHarness({ width = 800, height = 600, viewport } = {}) {
   const item = make('button', { role: 'menuitem', 'data-open': 'workbench' }, menu);
 
   const window = new Node('window');
+  const hostMessages = [];
+  if (studioView) {
+    html.dataset.hostView = studioView;
+    window.location = { origin: 'https://example.test' };
+    window.parent = Object.assign(new Node('window'), {
+      postMessage: (message, origin) => hostMessages.push([message.type, origin]),
+    });
+  }
   window.getSelection = () => ({ toString: () => selection });
-  window.matchMedia = () => ({ matches: false });
+  window.matchMedia = query => ({ matches: query === '(max-width: 760px)' && width <= 760 });
   if (viewport) window.visualViewport = Object.assign(new Node('viewport'), viewport);
 
   function dispatch(type, target = wallpaper, extra = {}) {
@@ -325,7 +346,7 @@ function desktopHarness({ width = 800, height = 600, viewport } = {}) {
     document, html, desktop, scenery, wallpaper, folderGrid, widgets, wins, buttons, launchers,
     portalButton, portalMenu, portalHome, taskList, menu,
     openFolderItem, renameFolderItem, deleteFolderItem, newFolderItem, newFileMdItem, newFileTxtItem, cycleWallItem, item,
-    start, settings, window, storage,
+    start, settings, window, storage, hostMessages,
     dispatch,
     click: node => dispatch('click', node),
     tap(target = wallpaper, extra = {}) { dispatch('pointerdown', target, extra); return dispatch('pointerup', target, extra); },
@@ -386,6 +407,29 @@ test('primary left-click does NOT open context menu; right-click opens menu clam
   h.rightClick(h.wallpaper, { clientX: 799, clientY: 599 });
   assert.equal(h.menu.style.left, '194px');
   assert.equal(h.menu.style.top, '256px');
+});
+
+test('double-click toggles full screen only on the unlocked Studio desktop background', () => {
+  const h = desktopHarness({ studioView: 'screen' });
+  const doubles = target => h.dispatch('dblclick', target);
+  assert.equal(doubles(h.wallpaper).defaultPrevented, true);
+  h.html.dataset.hostView = 'desktop';
+  assert.equal(doubles(h.desktop).defaultPrevented, true);
+  assert.deepEqual(h.hostMessages, Array(2).fill(['tang:toggle-desktop-fullscreen', 'https://example.test']));
+
+  doubles(h.folderGrid.querySelector('.desktop-folder-item'));
+  doubles(h.wins.blogs.querySelector('#blogs-detail-summary'));
+  doubles(h.widgets);
+  h.html.dataset.hostView = 'orbit';
+  doubles(h.wallpaper);
+  h.html.dataset.hostView = 'desktop';
+  h.html.dataset.embeddedPhone = 'true';
+  doubles(h.wallpaper);
+  h.html.dataset.embeddedPhone = 'false';
+  h.html.dataset.desktopLocked = 'true';
+  doubles(h.wallpaper);
+  assert.equal(h.hostMessages.length, 2);
+  assert.equal(desktopHarness().dispatch('dblclick').defaultPrevented, false, 'standalone desktop has no view to toggle');
 });
 
 test('default desktop renders built-in Blogs, Projects, Photography & AI Gallery folders, evokes Project Quick-Look Card, and supports New Folder', () => {
@@ -596,13 +640,40 @@ test('retired game IDs cannot create tasks or revive retired windows', () => {
   assert.ok(Object.values(h.wins).every(win => win.hidden));
 });
 
-test('Blogs puts post tags in the search picker and combines them with the query', () => {
-  assert.match(index, /<select id="blogs-filter-select"/);
+test('narrow Blogs opens the localized post from the list with one activation', () => {
+  const h = desktopHarness({ width: 390 });
+  const row = h.wins.blogs.querySelector('.blogs-note-item');
+  const opened = [];
+  h.window.open = (...args) => opened.push(args);
+
+  h.dispatch('click', row, { detail: 1 });
+  h.dispatch('click', row, { detail: 2 });
+  h.dispatch('dblclick', row, { detail: 2 });
+  h.setLanguage('zh');
+  h.dispatch('click', row, { detail: 0 });
+  assert.deepEqual(opened, [
+    [row.dataset.urlEn, '_blank', 'noopener,noreferrer'],
+    [row.dataset.url, '_blank', 'noopener,noreferrer'],
+  ]);
+
+  const wide = desktopHarness({ width: 1100 });
+  const second = wide.wins.blogs.querySelectorAll('.blogs-note-item')[1];
+  wide.window.open = (...args) => opened.push(args);
+  wide.click(second);
+  assert.equal(opened.length, 2);
+  assert.equal(wide.document.getElementById('blogs-detail-title').textContent, second.dataset.titleEn);
+  wide.dispatch('dblclick', second);
+  assert.equal(opened.at(-1)[0], second.dataset.urlEn);
+});
+
+test('Blogs filters the tag picker as the reader types and combines a selected tag with the article query', () => {
+  assert.match(index, /id="blogs-filter-input"[^>]+role="combobox"/);
   assert.doesNotMatch(index, /blogs-filter-chip|blogs-note-tag|blogs-paper-tags/);
 
   const h = desktopHarness({ width: 320 });
   const search = h.document.getElementById('blogs-search-input');
-  const filter = h.document.getElementById('blogs-filter-select');
+  const filter = h.document.getElementById('blogs-filter-input');
+  const popup = h.document.getElementById('blogs-filter-popup');
   const tags = h.document.getElementById('blogs-tag-options');
   const empty = h.document.getElementById('blogs-empty-state');
   const reader = h.document.getElementById('blogs-reader');
@@ -614,8 +685,20 @@ test('Blogs puts post tags in the search picker and combines them with the query
   assert.equal(filter.value, '');
   assert.deepEqual(visible(), ['fast-fourier-transform', 'zkp-groth16']);
 
-  filter.value = 'tag:post-quantum';
-  h.dispatch('change', filter);
+  filter.focus();
+  assert.equal(popup.hidden, false);
+  assert.equal(filter.getAttribute('aria-expanded'), 'true');
+  filter.value = 'QUan';
+  h.dispatch('input', filter);
+  assert.deepEqual(tags.children.filter(option => !option.hidden).map(option => option.textContent), ['Post-Quantum']);
+  assert.deepEqual(visible(), ['fast-fourier-transform', 'zkp-groth16']);
+  assert.equal(h.dispatch('keydown', filter, { key: 'ArrowDown' }).defaultPrevented, true);
+  assert.equal(filter.getAttribute('aria-activedescendant'), 'blogs-tag-option-3');
+  h.dispatch('keydown', filter, { key: 'Enter', isComposing: true });
+  assert.equal(popup.hidden, false);
+  h.dispatch('keydown', filter, { key: 'Enter' });
+  assert.equal(popup.hidden, true);
+  assert.equal(filter.value, 'Post-Quantum');
   assert.deepEqual(visible(), ['fast-fourier-transform']);
   search.value = 'Groth16';
   h.dispatch('input', search);
@@ -624,15 +707,34 @@ test('Blogs puts post tags in the search picker and combines them with the query
   assert.equal(reader.hidden, true);
 
   h.click(h.document.getElementById('blogs-search-clear'));
-  assert.equal(filter.value, 'tag:post-quantum');
+  assert.equal(filter.value, 'Post-Quantum');
   assert.deepEqual(visible(), ['fast-fourier-transform']);
   assert.equal(reader.hidden, false);
 
-  filter.value = 'topic:zkp';
-  h.dispatch('change', filter);
-  assert.deepEqual(visible(), ['zkp-groth16']);
   h.setLanguage('zh');
-  assert.equal(tags.getAttribute('label'), '标签');
+  assert.equal(tags.getAttribute('aria-label'), '标签');
   assert.equal(filter.getAttribute('aria-label'), '按标签或主题筛选文章');
-  assert.equal(filter.value, 'topic:zkp');
+
+  filter.focus();
+  filter.value = '知识';
+  h.dispatch('input', filter);
+  const topic = h.document.getElementById('blogs-topic-zkp');
+  assert.equal(topic.hidden, false);
+  h.click(topic);
+  assert.equal(filter.value, '零知识');
+  assert.deepEqual(visible(), ['zkp-groth16']);
+
+  filter.value = 'no such tag';
+  h.dispatch('input', filter);
+  assert.equal(h.document.getElementById('blogs-filter-empty').hidden, false);
+  assert.equal(h.dispatch('keydown', filter, { key: 'Escape' }).defaultPrevented, true);
+  assert.equal(popup.hidden, true);
+  assert.equal(filter.value, '零知识');
+  h.click(filter);
+  h.dispatch('pointerdown', search);
+  assert.equal(popup.hidden, true);
+
+  h.click(h.document.getElementById('blogs-filter-clear'));
+  assert.equal(filter.value, '');
+  assert.deepEqual(visible(), ['fast-fourier-transform', 'zkp-groth16']);
 });

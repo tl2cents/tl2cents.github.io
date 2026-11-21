@@ -695,7 +695,12 @@
   const blogsWindow = document.getElementById("window-blogs");
   const blogsSearchInput = document.getElementById("blogs-search-input");
   const blogsSearchClear = document.getElementById("blogs-search-clear");
-  const blogsFilterSelect = document.getElementById("blogs-filter-select");
+  const blogsTagPicker = document.getElementById("blogs-tag-picker");
+  const blogsFilterInput = document.getElementById("blogs-filter-input");
+  const blogsFilterClear = document.getElementById("blogs-filter-clear");
+  const blogsFilterPopup = document.getElementById("blogs-filter-popup");
+  const blogsFilterList = document.getElementById("blogs-filter-list");
+  const blogsFilterEmpty = document.getElementById("blogs-filter-empty");
   const blogsTagOptions = document.getElementById("blogs-tag-options");
   const blogsTopicOptions = document.getElementById("blogs-topic-options");
   const blogsNoteList = document.getElementById("blogs-note-list");
@@ -712,6 +717,8 @@
   const detailAltLabelEl = document.getElementById("blogs-detail-alt-label");
 
   let activeBlogId = null;
+  let selectedBlogFilter = "";
+  let activeBlogOption = null;
 
   function blogNoteItems() {
     return blogsNoteList ? [...blogsNoteList.querySelectorAll(".blogs-note-item")] : [];
@@ -734,12 +741,81 @@
         if (!tags.has(key)) tags.set(key, tag);
       }
     }
-    for (const [key, tag] of [...tags].sort((a, b) => a[1].localeCompare(b[1], "en"))) {
-      const option = document.createElement("option");
-      option.value = `tag:${key}`;
+    const sorted = [...tags].sort((a, b) => a[1].localeCompare(b[1], "en"));
+    sorted.forEach(([key, tag], index) => {
+      const option = document.createElement("div");
+      option.className = "blogs-filter-option";
+      option.setAttribute("id", `blogs-tag-option-${index}`);
+      option.setAttribute("role", "option");
+      option.dataset.blogFilter = `tag:${key}`;
       option.textContent = tag;
       blogsTagOptions.append(option);
+    });
+  }
+
+  function blogFilterOptions() {
+    return [...(blogsFilterList?.querySelectorAll("[data-blog-filter]") || [])];
+  }
+
+  function setActiveBlogOption(option) {
+    activeBlogOption?.classList.remove("is-active");
+    activeBlogOption = option;
+    if (!option) {
+      blogsFilterInput.removeAttribute("aria-activedescendant");
+      return;
     }
+    option.classList.add("is-active");
+    blogsFilterInput.setAttribute("aria-activedescendant", option.getAttribute("id"));
+    const bounds = option.getBoundingClientRect();
+    const popup = blogsFilterPopup.getBoundingClientRect();
+    if (bounds.top < popup.top) blogsFilterPopup.scrollTop -= popup.top - bounds.top;
+    else if (bounds.bottom > popup.bottom) blogsFilterPopup.scrollTop += bounds.bottom - popup.bottom;
+  }
+
+  function syncBlogFilterOptions() {
+    if (!blogsFilterInput || !blogsFilterPopup) return;
+    const open = !blogsFilterPopup.hidden;
+    const query = open ? blogsFilterInput.value.trim().toLowerCase() : "";
+    const options = blogFilterOptions();
+    for (const option of options) {
+      const { worldEn, worldZh } = option.dataset;
+      if (worldEn) option.textContent = local(worldEn, worldZh);
+      option.hidden = ![option.textContent, worldEn, worldZh].some(label => label?.toLowerCase().includes(query));
+      option.setAttribute("aria-selected", String(option.dataset.blogFilter === selectedBlogFilter));
+    }
+    for (const group of [blogsTagOptions, blogsTopicOptions]) {
+      if (group) group.hidden = !options.some(option => group.contains(option) && !option.hidden);
+    }
+    if (blogsFilterEmpty) blogsFilterEmpty.hidden = options.some(option => !option.hidden);
+    if (activeBlogOption?.hidden) setActiveBlogOption(null);
+    if (blogsFilterClear) blogsFilterClear.hidden = !selectedBlogFilter;
+    blogsFilterInput.placeholder = open ? local("Find tags…", "查找标签…") : local("All tags", "全部标签");
+    if (!open) {
+      blogsFilterInput.value = selectedBlogFilter ? options.find(option => option.dataset.blogFilter === selectedBlogFilter)?.textContent || "" : "";
+    }
+  }
+
+  function setBlogFilterOpen(open) {
+    if (!blogsFilterInput || !blogsFilterPopup || open !== blogsFilterPopup.hidden) return;
+    blogsFilterPopup.hidden = !open;
+    blogsFilterInput.setAttribute("aria-expanded", String(open));
+    if (open) {
+      blogsFilterInput.value = "";
+      blogsFilterPopup.scrollTop = 0;
+    }
+    setActiveBlogOption(null);
+    syncBlogFilterOptions();
+    if (!open && document.activeElement === blogsFilterInput) blogsFilterInput.select();
+  }
+
+  function selectBlogFilter(value) {
+    selectedBlogFilter = value;
+    if (blogsFilterInput) {
+      blogsFilterInput.focus({ preventScroll: true });
+      if (blogsFilterPopup?.hidden) syncBlogFilterOptions();
+      else setBlogFilterOpen(false);
+    }
+    syncBlogFilters();
   }
 
   function renderBlogDetail(itemEl) {
@@ -781,7 +857,9 @@
     if (!target) return;
     if (target.hidden && resetFiltersIfHidden) {
       if (blogsSearchInput) blogsSearchInput.value = "";
-      if (blogsFilterSelect) blogsFilterSelect.value = "";
+      selectedBlogFilter = "";
+      setBlogFilterOpen(false);
+      syncBlogFilterOptions();
       syncBlogFilters();
     }
     activeBlogId = target.dataset.blogId;
@@ -797,7 +875,7 @@
     const items = blogNoteItems();
     const isZh = currentLang() === "zh";
     const tokens = (blogsSearchInput?.value || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const filter = blogsFilterSelect?.value || "";
+    const filter = selectedBlogFilter;
     const tag = filter.startsWith("tag:") ? filter.slice(4) : "";
     const topic = filter.startsWith("topic:") ? filter.slice(6) : "";
     if (blogsSearchClear) blogsSearchClear.hidden = !tokens.length;
@@ -827,6 +905,7 @@
   }
 
   if (blogsWindow && blogsNoteList) {
+    const compactBlogs = window.matchMedia("(max-width: 760px)");
     populateBlogTags();
     const initialSelected = blogsNoteList.querySelector(".blogs-note-item.is-selected") || blogsNoteList.querySelector(".blogs-note-item");
     if (initialSelected) activeBlogId = initialSelected.dataset.blogId;
@@ -839,22 +918,77 @@
       blogsSearchInput.focus?.({ preventScroll: true });
     });
 
-    blogsFilterSelect?.addEventListener("change", syncBlogFilters);
+    blogsFilterInput?.addEventListener("focus", () => setBlogFilterOpen(true));
+    blogsFilterInput?.addEventListener("click", () => setBlogFilterOpen(true));
+    blogsFilterInput?.addEventListener("input", () => {
+      const query = blogsFilterInput.value;
+      setBlogFilterOpen(true);
+      blogsFilterInput.value = query;
+      blogsFilterPopup.scrollTop = 0;
+      setActiveBlogOption(null);
+      syncBlogFilterOptions();
+    });
+    blogsFilterInput?.addEventListener("keydown", event => {
+      if (event.isComposing || event.keyCode === 229) return;
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        setBlogFilterOpen(true);
+        const visible = blogFilterOptions().filter(option => !option.hidden);
+        const current = visible.indexOf(activeBlogOption);
+        const delta = event.key === "ArrowDown" ? 1 : -1;
+        const start = delta === 1 ? 0 : visible.length - 1;
+        const next = current < 0 ? start : Math.max(0, Math.min(current + delta, visible.length - 1));
+        setActiveBlogOption(visible[next] || null);
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        if (blogsFilterPopup.hidden) setBlogFilterOpen(true);
+        else {
+          const option = activeBlogOption || blogFilterOptions().find(option => !option.hidden);
+          if (option) selectBlogFilter(option.dataset.blogFilter);
+        }
+      } else if (event.key === "Escape" && !blogsFilterPopup.hidden) {
+        event.preventDefault();
+        setBlogFilterOpen(false);
+      } else if (event.key === "Tab") setBlogFilterOpen(false);
+    });
+    blogsFilterList?.addEventListener("click", event => {
+      const option = event.target.closest?.("[data-blog-filter]");
+      if (option) selectBlogFilter(option.dataset.blogFilter);
+    });
+    blogsFilterList?.addEventListener("mousedown", event => {
+      if (event.target.closest?.("[data-blog-filter]")) event.preventDefault();
+    });
+    blogsFilterClear?.addEventListener("click", () => selectBlogFilter(""));
+    for (const type of ["pointerdown", "focusin"]) {
+      document.addEventListener(type, event => {
+        if (!blogsTagPicker?.contains(event.target)) setBlogFilterOpen(false);
+      });
+    }
+    window.addEventListener("tang:active-window-changed", event => {
+      if (event.detail?.id !== "blogs") setBlogFilterOpen(false);
+    });
+
+    function openBlogPost(row) {
+      const { url, urlEn } = row.dataset;
+      const articleUrl = currentLang() === "zh" ? (url || urlEn) : (urlEn || url);
+      if (articleUrl && typeof window.open === "function") {
+        window.open(articleUrl, "_blank", "noopener,noreferrer");
+      }
+    }
 
     blogsNoteList.addEventListener("click", event => {
       const row = event.target.closest?.(".blogs-note-item");
       if (!row) return;
-      selectBlogPost(row.dataset.blogId);
+      if (compactBlogs.matches) {
+        if (event.detail <= 1) openBlogPost(row);
+      } else {
+        selectBlogPost(row.dataset.blogId);
+      }
     });
 
     blogsNoteList.addEventListener("dblclick", event => {
       const row = event.target.closest?.(".blogs-note-item");
-      if (!row) return;
-      const isZh = currentLang() === "zh";
-      const url = isZh ? (row.dataset.url || row.dataset.urlEn) : (row.dataset.urlEn || row.dataset.url);
-      if (url && typeof window.open === "function") {
-        window.open(url, "_blank", "noopener,noreferrer");
-      }
+      if (row && !compactBlogs.matches) openBlogPost(row);
     });
 
     blogsWindow.addEventListener("keydown", event => {
@@ -961,6 +1095,17 @@
     desktop.setAttribute("aria-expanded", "true");
     visibleMenuItems()[0]?.focus({ preventScroll: true });
   }
+
+  // A blank desktop toggles the Studio view. Folders and apps keep their own gestures.
+  desktop.addEventListener("dblclick", event => {
+    const parent = window.parent;
+    const state = document.documentElement.dataset;
+    if (event.defaultPrevented || event.button !== 0 || locked() || !parent || parent === window) return;
+    if (state.embeddedPhone === "true" || (state.hostView !== "screen" && state.hostView !== "desktop")) return;
+    if (!isDesktopContextTarget(event.target) || event.target.closest(".desktop-folder-item")) return;
+    event.preventDefault();
+    parent.postMessage({ type: "tang:toggle-desktop-fullscreen" }, window.location.origin);
+  });
 
   // Right-click (contextmenu) opens the desktop shortcut menu.
   document.addEventListener("contextmenu", event => {
@@ -1378,9 +1523,12 @@
     }
     blogsWindow?.querySelector(".blogs-search-controls")?.setAttribute("aria-label", local("Blog search", "博客搜索"));
     blogsSearchClear?.setAttribute("aria-label", local("Clear search", "清除搜索"));
-    blogsFilterSelect?.setAttribute("aria-label", local("Filter posts by tag or topic", "按标签或主题筛选文章"));
-    blogsTagOptions?.setAttribute("label", local("Tags", "标签"));
-    blogsTopicOptions?.setAttribute("label", local("Topics", "主题"));
+    blogsFilterInput?.setAttribute("aria-label", local("Filter posts by tag or topic", "按标签或主题筛选文章"));
+    blogsFilterClear?.setAttribute("aria-label", local("Clear tag filter", "清除标签筛选"));
+    blogsFilterList?.setAttribute("aria-label", local("Tags and topics", "标签和主题"));
+    blogsTagOptions?.setAttribute("aria-label", local("Tags", "标签"));
+    blogsTopicOptions?.setAttribute("aria-label", local("Topics", "主题"));
+    syncBlogFilterOptions();
     if (blogsNoteList) syncBlogFilters();
     renderProjectCardLocale();
     if (aiThumbList) syncAiGallery();

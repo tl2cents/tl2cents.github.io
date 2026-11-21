@@ -81,6 +81,8 @@ button {
   height: 100dvh;
   min-height: 100dvh;
   overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
   background: radial-gradient(ellipse at 50% 24%, var(--studio-top), var(--studio-bg) 58%, var(--studio-bottom));
 }
 
@@ -301,6 +303,8 @@ html:not([data-computer-view="orbit"]):not([data-computer-view="bookshelf"]):not
 /* Frosted-Glass Curated Book Inspector & Link Popover */
 .studio-book-card {
   position: fixed;
+  user-select: text;
+  -webkit-user-select: text;
   z-index: 6;
   right: 24px;
   top: 50%;

@@ -1,7 +1,7 @@
 /**
  * Procedural 3D minimalist flat-slab anodized aluminum studio laptop
  * inside a complete, warm sunlit personal study room — featuring Maxime Heckel–inspired
- * volumetric sunbeams, mouse-reactive floating dust motes, optical crystal prism +
+ * volumetric sunbeams, optical crystal prism +
  * chromatic dispersion caustics, rising GLSL tea steam, procedural PBR timber/felt/linen
  * textures, organic sculpted desk companions and landscape photography, with a Three.js NoBlending alpha-0
  * depth-buffered cutout plane for hybrid WebGL + CSS3D live desktop projection.
@@ -55,7 +55,6 @@ import {
   createTurnedVesselGeometry,
   createContactShadowFactory,
   createVolumetricSunbeams,
-  createInteractiveDustParticles,
   createSculptedBankersLamp,
   createPhotorealisticRubiksCube,
   createSoftCushionGeometry,
@@ -1649,39 +1648,10 @@ export function createMacbookStudio({
   root.add(deskGroup);
 
   // ----------------------------------------------------------------------------
-  // 7e. Maxime Heckel–Inspired Volumetric Sunbeams & Mouse-Reactive Dust Motes
+  // 7e. Maxime Heckel–Inspired Volumetric Sunbeams
   // ----------------------------------------------------------------------------
   const volumetricBeams = createVolumetricSunbeams(track);
   root.add(volumetricBeams.group);
-
-  const dustParticles = createInteractiveDustParticles(track);
-  root.add(dustParticles.points);
-
-  // Fine sunlit fibres & dust drifting through the window light shaft (dims when curtains close)
-  const windowDust = createInteractiveDustParticles(track, {
-    count: 340,
-    min: [westX + 0.9, floorY + 1.2, -3.6],
-    max: [westX + 9.5, 7.8, 8.8],
-    name: 'studio-window-dust',
-    sizeScale: 1.15,
-    drift: 0.75,
-    dayOpacity: 0.86,
-    color: '#fff6e2',
-  });
-  root.add(windowDust.points);
-
-  // Ambient room-wide airborne specks for a soft, grainy "particle" atmosphere in panoramas
-  const ambientDust = createInteractiveDustParticles(track, {
-    count: 260,
-    min: [westX + 1.0, floorY + 0.8, northZ + 1.0],
-    max: [eastX - 1.0, ceilY - 2.0, southZ - 1.0],
-    name: 'studio-ambient-dust',
-    sizeScale: 1.35,
-    drift: 0.6,
-    dayOpacity: 0.42,
-    color: '#fff1d8',
-  });
-  root.add(ambientDust.points);
 
   // ============================================================================
   // 8. MINIMALIST ANODIZED ALUMINUM STUDIO LAPTOP (Zero Brand Emblems)
@@ -2601,8 +2571,6 @@ export function createMacbookStudio({
   function update({
     time = 0,
     dt = 1 / 60,
-    dpr = 1,
-    pointerWorld = null,
     evening = false,
     lampOn = true,
     focusMix = 0,
@@ -2622,9 +2590,6 @@ export function createMacbookStudio({
     const sunlight = evening ? 1 : getSunlightFactor();
 
     volumetricBeams.update({ time, evening, lampOn, focusMix, sunlight });
-    dustParticles.update({ time, dpr, pointerWorld, evening, lampOn, focusMix, sunlight });
-    windowDust.update({ time, dpr, pointerWorld, evening, lampOn, focusMix, sunlight });
-    ambientDust.update({ time, dpr, pointerWorld, evening, lampOn, focusMix, sunlight: 0.6 + 0.4 * sunlight });
     sculptedLamp.update({ time, dt });
     const cubeWasTwisting = rubiksCube.isTwisting();
     rubiksCube.update({ dt, instant: dt === 0 });

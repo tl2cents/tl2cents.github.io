@@ -1,66 +1,54 @@
-# Tanglee Academic & Tang OS Studio
+# Lili Tang
 
-An academic website and minimalist interactive desktop studio with two views of the same work:
+My academic homepage and Tang OS, an interactive desktop inside a 3D study built with Three.js and CSS3D.
 
-- `/`: the concise academic homepage.
-- `/retro/`: an interactive 3D studio desk presentation projecting the live desktop screen.
-- `/retro/desktop/`: the direct Tang OS interactive desktop, with research notes, personal links, a Terminal, a wallpaper picker, and a Dock navigation chooser.
-- `/resume/`: the print source for the academic profile PDF.
-- `/academic/`: compatibility redirect to the homepage, retaining query and hash.
-- `/macos/`: compatibility redirect to the studio.
+[Academic homepage](https://tang.cat/) · [Tang OS Studio](https://tang.cat/retro/) · [Blog](https://blog.tang.cat/)
 
-## Local preview
+The studio draws inspiration from [Henry Heffernan](https://henryheffernan.com/), [Maxime Heckel](https://blog.maximeheckel.com/), and [Josh W. Comeau](https://www.joshwcomeau.com/about-josh/).
 
-Run `bundle install` once if needed, then `bash preview-local.sh` for the
-academic site and studio at <http://127.0.0.1:4003/>.
-In another terminal, run `bash ../blog/preview-local.sh` for the blog on port 4000.
-The local config connects the two previews. Earlier checkouts are in `../history/`.
+## Architecture
 
-## Editing
+- `/` and `/resume/` render the academic homepage and print résumé from the same Jekyll layout and YAML data. The layout lives in [`_layouts/academic.html`](_layouts/academic.html), with styles in [`_sass/`](_sass/).
+- [`/retro/`](retro/index.html) renders the study with Three.js and WebGL. CSS3D aligns a live, same-origin desktop iframe with the laptop screen. On phones, a lightweight 2D desk puts the same desktop inside a phone without loading the 3D scene.
+- [`/retro/desktop/`](retro/desktop/index.html) opens Tang OS directly. Its windows, wallpaper picker, and xterm.js Terminal run in the browser. The scene and desktop modules live in [`assets/js/`](assets/js/), and the desktop styles live in [`assets/css/`](assets/css/).
 
-All editable site, desktop, 3D bookshelf, and academic content lives in **one single YAML file**: **`_data/config.yml`**, cleanly partitioned by module:
+## Build and preview
 
-- `site_identity`: site URLs (`blog_url`, `github_url`) and Globe/Weather host city (`Beijing`).
-- `apps`: Desktop Dock, window, and folder titles (`en` / `zh`).
-- `read_me`: `Read Me` window references & tech stack summary.
-- `about_me`: `About Me（个人）` window bio, pinned portrait, `研究方向` / `Resume` links.
-- `research`: `Research（研究）` window heading and path. Publications and talks default to the academic profile entries.
-- `blogs`, `projects`, `photography`, `ai_gallery`: Desktop folder items and prompt/photo collections.
-- `bookcase`: 3D studio bookshelf plaques and the `books` list. The list selects which books appear and sets their order within each shelf.
-- `academic`: academic homepage (`/`) and resume PDF (`/resume/`) profile, bio, publications, talks & awards.
+Use Node.js 24 with npm and Ruby 3.3 with Bundler, matching the GitHub Actions build. Run these commands from the repository root.
 
-The academic layout is in `_layouts/academic.html`; its screen and print styles
-are in `_sass/layout/`. The desktop has independent HTML, CSS, and JavaScript
-under `retro/`, `assets/css/scene-desktop.css`, and `assets/js/retro.js`.
-The 3D studio presentation uses `macbook-air.css`, `macbook-air.js`, and the
-Three.js hybrid WebGL + CSS3D renderer (`macbook-studio-*.mjs`); its screen is
-the actual `1440×900` desktop document in a same-origin iframe. Clicking directly
-on the laptop screen zooms in and activates that same frame without reloading
-state. On phones a lightweight 2.5D desk scene replaces WebGL: tap the phone on the desk to pick it up. The translucent glass shell and app
-surfaces live in `macos-shell.css` and `macos-apps.css` under an original,
-brand-neutral **Tang OS** design language.
+```sh
+npm ci
+npm run build:desktop
+bundle install
+bash preview-local.sh
+```
 
-The desktop opens locked in each new session with a 3×3 pattern inspired by
-[the author's lock game](https://github.com/tl2cents/lock-game). Any legal nine-point
-path using eight distinct unoriented slopes unlocks it for that session. Control
-Center can lock it again. The academic site and public files remain directly accessible.
-The standalone [original lock game](https://tang.cat/lock-game/) remains separate.
+Open [the local academic homepage](http://127.0.0.1:4003/) or [the studio](http://127.0.0.1:4003/retro/). Jekyll reloads on template, style, and YAML changes. Rerun `npm run build:desktop` after changing a bundled JavaScript entry or its dependencies.
 
-Terminal uses the official xterm.js renderer and a browser-only command subset,
-including a virtual filesystem and selected OpenSSL-style operations. It uses
-no host shell, persistent command storage or network requests. See
-[supported commands and limits](docs/terminal.md).
+To build and validate the production site with the repository's settings, run the following after building the desktop assets. The generated site is in `_site/`.
 
-Wallpapers offers eight illustrated backgrounds with saved selection, responsive
-images, ambient motion and a global English/Chinese switch. The Dock has a fixed
-order with keyboard navigation, mobile scrolling, and a right-hand navigation
-chooser for visiting the Academic Homepage or Personal Blog. The sunny wallpaper
-retains a PixiJS study shader (`docs/pixi-study.md`) with local water shimmer,
-ripples, curtain/foliage motion and desk-lamp lighting.
+```sh
+JEKYLL_ENV=production bundle exec jekyll build
+node tools/check-pages.mjs _site
+```
 
-## Refresh the résumé PDF
+## Configuration
 
-With the academic preview running, install the optional development dependencies
-with `npm install`, then run `npm run export:resume`. The exporter prints the
-same academic content with expanded paper details and saves the PDF into
-`assets/files/` for both website views.
+Edit [`_data/config.yml`](_data/config.yml) to change the content shared by the site and the desktop.
+
+| Key | What it controls |
+| --- | --- |
+| `academic` | Academic profile, bio, interests, experience, news, publications, talks, and awards. The print résumé uses the same content. |
+| `site_identity` | Owner name, blog and GitHub links, and the location used by the globe and weather widgets. |
+| `apps`, `read_me`, `about_me`, `research` | Desktop labels and window content. Research reuses the academic publications and talks. |
+| `blogs`, `projects`, `photography`, `ai_gallery`, `bookcase` | Desktop collections and the titles and order of books in the studio. |
+
+Put referenced images in `assets/images/` and downloadable files in `assets/files/`. Set the site title, description, and public origin in [`_config.yml`](_config.yml). [`_config.local.yml`](_config.local.yml) overrides the origin and blog link for local preview.
+
+## Fork and deploy
+
+1. Fork the repository, clone your fork, and replace the content and assets using the configuration above. Set `url` in `_config.yml` to your site's public origin, such as `https://<owner>.github.io` or your custom domain. Keep the repository subpath out of `url`.
+2. Update the expected origin and blog link in [`tools/check-pages.mjs`](tools/check-pages.mjs) to match your configuration. Update any checked asset paths you rename.
+3. In your fork, enable Actions if prompted, then select **Settings → Pages → Source → GitHub Actions**. Push to `main` or run [the deploy workflow](.github/workflows/deploy.yml) manually. It builds the desktop bundles and Jekyll pages, checks the published files, and deploys them. [GitHub Pages publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+
+The workflow supplies the Pages base path automatically. A project site normally uses `/<repo>/`, while a user site such as `<owner>.github.io` serves from the root. If using a custom domain, configure it in GitHub Pages and at your DNS provider. [GitHub Pages custom domain setup](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)

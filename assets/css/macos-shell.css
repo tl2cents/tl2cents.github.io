@@ -756,6 +756,16 @@ html[data-embedded-phone="true"] #menubar-computer-return .return-icon-phone {
 }
 
 /* Warm Ambient Desktop Glow, Folders, Widgets & Right-Click Context Menu */
+html[data-embedded-studio="true"]:not([data-embedded-phone="true"]) .desktop {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html[data-embedded-studio="true"]:not([data-embedded-phone="true"]) .desktop :where(.os-window, .desktop-widgets, input, textarea, [contenteditable]) {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
 .desktop-warm-glow {
   position: absolute;
   inset: 0;

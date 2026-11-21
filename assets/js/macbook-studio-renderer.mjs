@@ -174,7 +174,6 @@ export function createMacbookStudioRenderer({
   let rafId = 0;
   let lastTime = 0;
   let simTime = 0;
-  let dpr = 1;
   let width = 1440;
   let height = 900;
   let pointerX = 0;
@@ -232,15 +231,11 @@ export function createMacbookStudioRenderer({
 
   const raycaster = new Raycaster();
   const ndc = new Vector2();
-  const deskAirPlane = new Plane(new Vector3(0, 1, 0), -0.46);
-  const pointerWorld = new Vector3(0, -10, 0);
-  const idlePointerWorld = new Vector3(0, -10, 0);
   const scratchOffset = new Vector3();
   const scratchRight = new Vector3();
   const scratchUp = new Vector3();
   const scratchForward = new Vector3();
   const scratchRayDir = new Vector3();
-  let pointerActive = false;
 
   const listeners = [];
   const listen = (el, type, fn, opts) => {
@@ -475,8 +470,7 @@ export function createMacbookStudioRenderer({
     const rect = webglHost.getBoundingClientRect();
     width = Math.max(1, Math.round(rect.width || window.innerWidth || 1440));
     height = Math.max(1, Math.round(rect.height || window.innerHeight || 900));
-    dpr = Math.min(2, window.devicePixelRatio || 1);
-    renderer.setPixelRatio(dpr);
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
@@ -573,8 +567,6 @@ export function createMacbookStudioRenderer({
       shadowCastersMoved = studio.update?.({
         time: 0,
         dt: 0,
-        dpr,
-        pointerWorld: idlePointerWorld,
         evening,
         lampOn,
         focusMix,
@@ -648,8 +640,6 @@ export function createMacbookStudioRenderer({
       shadowCastersMoved = studio.update?.({
         time: simTime,
         dt,
-        dpr,
-        pointerWorld: pointerActive ? pointerWorld : idlePointerWorld,
         evening,
         lampOn,
         focusMix,
@@ -694,7 +684,6 @@ export function createMacbookStudioRenderer({
       const nm = obj.name || obj.parent?.name || '';
       if (
         nm.includes('volumetric') ||
-        nm.includes('dust') ||
         nm.includes('caustic') ||
         nm.includes('contact-shadow')
       ) {
@@ -708,7 +697,6 @@ export function createMacbookStudioRenderer({
   function pickInteractiveHit(event) {
     setPointerNdc(event);
     raycaster.setFromCamera(ndc, camera);
-    pointerActive = Boolean(raycaster.ray.intersectPlane(deskAirPlane, pointerWorld));
 
     const items = studio.interactiveItems || [];
     let bestId = null;
@@ -922,10 +910,7 @@ export function createMacbookStudioRenderer({
     }
   });
 
-  listen(canvas, 'pointerleave', () => {
-    pointerActive = false;
-    clearHover();
-  });
+  listen(canvas, 'pointerleave', clearHover);
 
   listen(window, 'pointerup', event => {
     if (rubiksGesture && rubiksGesture.id === event.pointerId) {

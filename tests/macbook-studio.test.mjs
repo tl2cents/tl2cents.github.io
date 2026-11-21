@@ -302,10 +302,9 @@ test('CSS3D 1440×900 screen projects to exact same 2D viewport pixels as WebGL 
 test('Calibrated volumetric shaders, hyper-realistic 3x3x3 Rubik cube & restrained prop interactions work cleanly', () => {
   const studio = createMacbookStudio({ shadow: true });
 
-  // 1. Verify volumetric sunbeams, dust motes, banker's lamp, and hyper-realistic 3x3x3 Rubik's Cube
+  // 1. Verify volumetric sunbeams, banker's lamp, and 3x3x3 Rubik's Cube
   for (const nodeName of [
     'studio-volumetric-beams',
-    'studio-dust-motes',
     'studio-lamp',
     'studio-rubiks-cube',
     'studio-rubiks-core',
@@ -377,32 +376,28 @@ test('Calibrated volumetric shaders, hyper-realistic 3x3x3 Rubik cube & restrain
   assert.equal(studio.interact('unknown-prop', 1.0), false);
 
   const beams = studio.root.getObjectByName('studio-volumetric-beams');
-  const dust = studio.root.getObjectByName('studio-dust-motes');
 
   studio.update({
     time: 2.4,
     dt: 1 / 60,
-    dpr: 2,
-    pointerWorld: new Vector3(-0.5, 0.45, 0.2),
     evening: false,
     lampOn: true,
     focusMix: 0,
   });
   assert.equal(beams.visible, true);
-  assert.equal(dust.visible, true);
+  for (const name of ['studio-dust-motes', 'studio-window-dust', 'studio-ambient-dust']) {
+    assert.equal(studio.root.getObjectByName(name), undefined, `${name} is absent from the room`);
+  }
 
   // When camera enters full Screen focus (`focusMix = 1`), atmospheric additive shaders fade cleanly off the OS screen
   studio.update({
     time: 3.0,
     dt: 1 / 60,
-    dpr: 2,
-    pointerWorld: new Vector3(0, -10, 0),
     evening: true,
     lampOn: false,
     focusMix: 1,
   });
   assert.equal(beams.visible, false);
-  assert.equal(dust.visible, false);
 
   studio.dispose();
 });
@@ -550,14 +545,11 @@ test('3D Studio room, desk props, lounge furniture & 2-phase book pull-out pass 
   studio.setHingeProgress(1);
   studio.root.updateMatrixWorld(true);
 
-  // 1. Atmospheric effects preserve CSS3D alpha=0 screen cutout (`ZeroFactor` / `OneFactor`)
-  const beams = studio.root.getObjectByName('studio-volumetric-beams');
-  const dust = studio.root.getObjectByName('studio-dust-motes');
-  for (const fx of [beams.children[0], dust]) {
-    assert.equal(fx.material.blending, CustomBlending, `${fx.name || 'fx'} uses CustomBlending`);
-    assert.equal(fx.material.blendSrcAlpha, ZeroFactor, `${fx.name || 'fx'} writes zero source alpha`);
-    assert.equal(fx.material.blendDstAlpha, OneFactor, `${fx.name || 'fx'} preserves destination cutout alpha`);
-  }
+  // 1. The light beam preserves the CSS3D alpha=0 screen cutout.
+  const beamMaterial = studio.root.getObjectByName('studio-volumetric-beams').children[0].material;
+  assert.equal(beamMaterial.blending, CustomBlending);
+  assert.equal(beamMaterial.blendSrcAlpha, ZeroFactor, 'writes zero source alpha');
+  assert.equal(beamMaterial.blendDstAlpha, OneFactor, 'preserves destination cutout alpha');
 
   // 2. Room Furniture Envelope & Zero Inter-Zone Collision
   const bookcase = studio.root.getObjectByName('studio-bookshelf');
@@ -730,7 +722,7 @@ test('the west window opens onto a camera-aware photo and keeps the glass as the
   studio.dispose();
 });
 
-test('Ergonomic mesh chair, bouclé sofa with sewn pillows, airy voile curtains (double-click draw) and grainy particle atmosphere', () => {
+test('Ergonomic mesh chair, bouclé sofa with sewn pillows and double-click voile curtains', () => {
   const studio = createMacbookStudio({ shadow: true });
 
   // 1. Premium ergonomic chair parts
@@ -774,13 +766,7 @@ test('Ergonomic mesh chair, bouclé sofa with sewn pillows, airy voile curtains 
   assert.equal(pillows, 4, 'sofa carries four sewn throw pillows');
   assert.ok(studio.root.getObjectByName('studio-knit-throw'), 'draped knit throw exists');
 
-  // 3. Grainy particle atmosphere: window light-shaft dust + ambient specks
-  const windowDust = studio.root.getObjectByName('studio-window-dust');
-  const ambientDust = studio.root.getObjectByName('studio-ambient-dust');
-  assert.ok(windowDust && windowDust.geometry.attributes.position.count >= 300);
-  assert.ok(ambientDust && ambientDust.geometry.attributes.position.count >= 200);
-
-  // 4. Curtains: registered for interaction, draw closed smoothly, dim the sunlight, and reopen
+  // 3. Curtains: registered for interaction, draw closed smoothly, dim the sunlight, and reopen
   const itemIds = studio.interactiveItems.map(i => i.id);
   assert.ok(itemIds.includes('curtain'), 'curtains are interactive');
   assert.equal(studio.curtainPanels.length, 2);

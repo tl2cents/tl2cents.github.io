@@ -2,7 +2,6 @@
  * Maxime Heckel–inspired WebGL Shader, Optical Material & Organic Studio Prop Suite:
  * - Procedural PBR DataTextures (oak timber grain, wool felt weave, plaster, linen, paper, radial AO)
  * - Volumetric Sunbeam God-Rays GLSL ShaderMaterial
- * - Mouse-Reactive Floating Sunlit Dust Motes GLSL Particle System
  * - Ergonomic mesh chair, upholstered cushions & sewn pillows, linen curtain panels, film grain
  * - Desk task lamp and an interactive, solvable 3×3×3 Rubik's Cube
  */
@@ -1243,126 +1242,6 @@ export function createVolumetricSunbeams(track) {
       uniforms.uFocusFade.value = Math.max(0, 1 - focusMix * 1.25);
       uniforms.uColor.value.set(evening ? '#ffd394' : '#f7e6c4');
       group.visible = uniforms.uFocusFade.value > 0.01;
-    },
-  };
-}
-
-/**
- * 2. Interactive Sunlit Floating Dust Motes (swirls gently around 3D mouse ray)
- */
-export function createInteractiveDustParticles(track, {
-  count = 150,
-  min = [-5.4, 0.22, -2.6],
-  max = [4.2, 4.82, 1.8],
-  name = 'studio-dust-motes',
-  sizeScale = 1.0,
-  drift = 1.0,
-  dayOpacity = 0.78,
-  color = '#fff4da',
-} = {}) {
-  const positions = new Float32Array(count * 3);
-  const seeds = new Float32Array(count * 3);
-
-  for (let i = 0; i < count; i++) {
-    // Deterministic Halton-like distribution through the sunlit air volume
-    const s1 = ((i * 0.6180339887) % 1);
-    const s2 = ((i * 0.3819660113 + 0.17) % 1);
-    const s3 = ((i * 0.7548776662 + 0.43) % 1);
-    positions[i * 3] = min[0] + s1 * (max[0] - min[0]);
-    positions[i * 3 + 1] = min[1] + s2 * (max[1] - min[1]);
-    positions[i * 3 + 2] = min[2] + s3 * (max[2] - min[2]);
-
-    seeds[i * 3] = s1 * Math.PI * 2;
-    seeds[i * 3 + 1] = (0.55 + s2 * 0.95) * sizeScale; // particle size factor
-    seeds[i * 3 + 2] = (0.4 + s3 * 0.8) * drift;        // drift frequency
-  }
-
-  const geo = track(new BufferGeometry());
-  geo.setAttribute('position', new Float32BufferAttribute(positions, 3));
-  geo.setAttribute('aSeed', new Float32BufferAttribute(seeds, 3));
-
-  const uniforms = {
-    uTime: { value: 0 },
-    uPixelRatio: { value: 1 },
-    uPointerWorld: { value: new Vector3(0, -10, 0) },
-    uOpacity: { value: 0.72 },
-    uColor: { value: new Color('#fff3d6') },
-  };
-
-  const mat = track(new ShaderMaterial({
-    uniforms,
-    transparent: true,
-    depthWrite: false,
-    blending: CustomBlending,
-    blendEquation: AddEquation,
-    blendSrc: SrcAlphaFactor,
-    blendDst: OneFactor,
-    blendEquationAlpha: AddEquation,
-    blendSrcAlpha: ZeroFactor,
-    blendDstAlpha: OneFactor,
-    vertexShader: `
-      attribute vec3 aSeed;
-      uniform float uTime;
-      uniform float uPixelRatio;
-      uniform vec3 uPointerWorld;
-      varying float vAlpha;
-
-      void main() {
-        float phase = aSeed.x;
-        float sizeScale = aSeed.y;
-        float speed = aSeed.z;
-
-        vec3 p = position;
-        p.x += sin(uTime * 0.32 * speed + phase) * 0.22 + cos(uTime * 0.17 + p.y) * 0.09;
-        p.y += sin(uTime * 0.26 * speed + phase * 1.7) * 0.18;
-        p.z += cos(uTime * 0.29 * speed + phase * 0.8) * 0.20;
-
-        // Interactive curl/repulsion around cursor world projection
-        vec3 toPoint = p - uPointerWorld;
-        float dist = length(toPoint);
-        float push = smoothstep(1.65, 0.05, dist);
-        vec3 tangent = normalize(vec3(-toPoint.z, 0.35, toPoint.x) + vec3(0.0001));
-        p += (normalize(toPoint + vec3(0.0, 0.001, 0.0)) * 0.34 + tangent * 0.26) * push;
-
-        vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
-        gl_Position = projectionMatrix * mvPos;
-        gl_PointSize = clamp((15.0 * sizeScale * uPixelRatio) / max(0.8, -mvPos.z), 1.5, 11.0);
-
-        // Twinkle gently in sunbeams
-        float twinkle = 0.55 + 0.45 * sin(uTime * 1.3 * speed + phase * 3.1);
-        vAlpha = twinkle * (1.0 + push * 0.45);
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 uColor;
-      uniform float uOpacity;
-      varying float vAlpha;
-      void main() {
-        vec2 d = gl_PointCoord - vec2(0.5);
-        float r = length(d) * 2.0;
-        if (r > 1.0) discard;
-        float core = pow(1.0 - r, 2.2);
-        gl_FragColor = vec4(uColor, core * vAlpha * uOpacity * 0.48);
-      }
-    `,
-  }));
-
-  const points = new Points(geo, mat);
-  points.name = name;
-  points.renderOrder = 5;
-  points.frustumCulled = false;
-
-  return {
-    points,
-    update({ time = 0, dpr = 1, pointerWorld = null, evening = false, lampOn = true, focusMix = 0, sunlight = 1 }) {
-      uniforms.uTime.value = time;
-      uniforms.uPixelRatio.value = dpr;
-      if (pointerWorld) uniforms.uPointerWorld.value.copy(pointerWorld);
-      const baseOpacity = evening ? (lampOn ? 0.52 : 0.16) : dayOpacity;
-      const sun = 0.18 + 0.82 * Math.min(1, Math.max(0, sunlight));
-      uniforms.uOpacity.value = baseOpacity * sun * Math.max(0, 1 - focusMix * 1.3);
-      uniforms.uColor.value.set(evening ? '#ffd9a0' : color);
-      points.visible = uniforms.uOpacity.value > 0.01;
     },
   };
 }

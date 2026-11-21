@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '../assets/js/macbook-air.js'), 'utf8');
 
-function boot({ mobile = false, saved = {}, cached = false, blank = false, withLoader = false } = {}) {
+function boot({ mobile = false, saved = {}, cached = false, blank = false, withLoader = false, withStudio = false } = {}) {
   const events = {}, timers = new Map();
   const root = { dataset: withLoader ? { studioLoading: 'true' } : {} };
   let nextTimer = 0;
@@ -17,6 +17,8 @@ function boot({ mobile = false, saved = {}, cached = false, blank = false, withL
   });
   const frame = makeElement(), enter = makeElement(), error = makeElement(), screen = makeElement();
   const loader = withLoader ? makeElement() : null;
+  const webgl = withStudio ? makeElement() : null;
+  const camera = withStudio ? makeElement() : null;
   if (loader) loader.hidden = false;
   const label = makeElement({ computerEn: 'Enter desktop', computerZh: '进入桌面' });
   const meta = makeElement();
@@ -36,15 +38,18 @@ function boot({ mobile = false, saved = {}, cached = false, blank = false, withL
       'air-load-error': error,
       'air-screen': screen,
       'studio-loader': loader,
+      'webgl-layer': webgl,
+      'css3d-camera': camera,
     })[id],
     querySelectorAll: () => [label], querySelector: () => meta
   };
+  const window = { addEventListener: (type, handler) => { events[type] = handler; } };
   vm.runInNewContext(source, {
     document,
     matchMedia: query => query.includes('max-width') ? mobileQuery : darkQuery,
     localStorage: { getItem: key => saved[key] || null },
     location: { origin: 'http://127.0.0.1:4001' },
-    window: { addEventListener: (type, handler) => { events[type] = handler; } },
+    window,
     setTimeout: (handler, delay) => { timers.set(++nextTimer, { handler, delay }); return nextTimer; },
     clearTimeout: id => timers.delete(id)
   });
@@ -60,6 +65,7 @@ function boot({ mobile = false, saved = {}, cached = false, blank = false, withL
     frame.contentDocument = desktopDocument();
     frame.events.load();
   };
+  if (withStudio) window.TangMacbookStudioController.mount3D(() => ({ setMode() {} }));
   return { root, frame, enter, error, screen, label, mobileQuery, darkQuery, events, timers, message,
     desktopDocument, loadDesktop,
     timeout: () => { for (const { handler } of [...timers.values()]) handler(); } };
@@ -107,6 +113,32 @@ test('only the expected child document can request the computer overview', () =>
   }
   ui.message();
   assert.equal(ui.root.dataset.computerView, 'overview');
+});
+
+test('the live studio desktop toggles the screen view and full screen only for the same-origin iframe', () => {
+  const data = { type: 'tang:toggle-desktop-fullscreen' };
+  const ui = boot({ withStudio: true, cached: true });
+  ui.message({ data });
+  assert.equal(ui.root.dataset.computerView, 'overview');
+  ui.enter.events.click();
+  assert.equal(ui.root.dataset.computerView, 'screen');
+  ui.message({ data, origin: 'https://example.com' });
+  ui.message({ data, source: {} });
+  assert.equal(ui.root.dataset.computerView, 'screen');
+  ui.message({ data });
+  assert.equal(ui.root.dataset.computerView, 'desktop');
+  ui.message({ data });
+  assert.equal(ui.root.dataset.computerView, 'screen');
+  assert.equal(ui.frame.inert, false);
+
+  const phone = boot({ withStudio: true, mobile: true, cached: true });
+  phone.enter.events.click();
+  phone.message({ data });
+  assert.equal(phone.root.dataset.computerView, 'desktop');
+  const fallback = boot({ cached: true });
+  fallback.enter.events.click();
+  fallback.message({ data });
+  assert.equal(fallback.root.dataset.computerView, 'desktop');
 });
 
 test('phones show the phone-on-desk scene, pick up into the desktop, and can put the phone back down', () => {
