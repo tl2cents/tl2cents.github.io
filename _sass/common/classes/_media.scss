@@ -1,0 +1,8 @@
+@mixin media-breakpoint-down($name, $breakpoints: default) {
+  @if $breakpoints == default {
+    $breakpoints: $responsive;
+  }
+  @media (max-width: map-get($breakpoints, $name) - 1) {
+    @content;
+  }
+}

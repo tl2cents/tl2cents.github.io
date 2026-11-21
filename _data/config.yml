@@ -1,0 +1,930 @@
+# ==============================================================================
+# Tang OS & Academic Site — Single Unified Configuration (_data/config.yml)
+# ==============================================================================
+# 所有可编辑内容集中在这一个 YAML 文件内，按模块分段，修改后执行 Jekyll 构建即可生效。
+#
+# 目录（搜索下列顶级 key 可直接跳转）:
+#   1. site_identity   — 站点基本信息、主机城市（天气与地球卡片）、博客/GitHub 地址
+#   2. apps            — Desktop 桌面图标、Dock 与窗口中英文标题
+#   3. read_me         — Desktop [Read Me] 窗口（参考博客/开源项目与技术栈）
+#   4. about_me        — Desktop [About Me / 个人] 窗口（简介、照片、按钮、Resume 等链接）
+#   5. research        — Desktop [Research / 研究] 窗口标题和路径（内容复用 academic）
+#   6. blogs           — Desktop [Blogs / 博客] 笔记本文章列表
+#   7. projects        — Desktop [Projects / 项目] 项目卡片与详情弹窗
+#   8. photography     — Desktop [Photography / 摄影] 风景相册
+#   9. ai_gallery      — Desktop [AI Gallery / AI 相册] AI 图片与 Codex 原始 prompt
+#  10. bookcase        — 3D 书房书架铭牌（Literature / Research）与 12 本书简介/链接
+#  11. academic        — 学术主页 (/) 与简历 PDF (/resume/) 的全部资料
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. 站点基本信息 / 天气与地球卡片主机位置 (site_identity)
+# ------------------------------------------------------------------------------
+site_identity:
+  owner_en: "Lili Tang"
+  owner_zh: "唐雳雳"
+  blog_url: "https://blog.tang.cat"
+  blog_label: "blog.tang.cat"
+  github_url: "https://github.com/tl2cents"
+  github_label: "github.com/tl2cents"
+  host_city:
+    city_en: "Beijing"
+    city_zh: "北京"
+    lat: 39.9042
+    lon: 116.4074
+    badge_en: "Tanglee"
+    badge_zh: "Tanglee"
+
+# ------------------------------------------------------------------------------
+# 2. 桌面应用与文件夹中英文标题 (apps)
+# ------------------------------------------------------------------------------
+apps:
+  welcome:
+    en: "Read Me"
+    zh: "Read Me"
+  research:
+    en: "Research"
+    zh: "研究"
+  personal:
+    en: "About Me"
+    zh: "个人"
+  workbench:
+    en: "Terminal"
+    zh: "终端"
+  world:
+    en: "Wallpapers"
+    zh: "壁纸"
+  blogs:
+    en: "Blogs"
+    zh: "博客"
+  projects:
+    en: "Projects"
+    zh: "项目"
+  photography:
+    en: "Photography"
+    zh: "摄影"
+  ai-gallery:
+    en: "AI Gallery"
+    zh: "AI 相册"
+  user-folder:
+    en: "Folder"
+    zh: "文件夹"
+  user-file:
+    en: "File"
+    zh: "文件"
+
+# ------------------------------------------------------------------------------
+# 3. Read Me 窗口 — 参考博客、开源项目与技术栈 (read_me)
+# ------------------------------------------------------------------------------
+read_me:
+  path: "home / lili / read-me"
+  toolbar_meta_en: "About This Site"
+  toolbar_meta_zh: "关于本站"
+  heading_en: "How This Site Was Built"
+  heading_zh: "关于这个项目"
+  intro_en: "An interactive desktop site pairing a 3D study room. This site is vibed with GPT-Astra-6 and Gemini Carbon. The following homepages and open-source projects inspired the design. Thanks for the open-source contributions."
+  intro_zh: "一个 3D 书房与网页桌面结合的交互式网站。本站由 GPT-Astra-6 与 Gemini Carbon 智能体 Vibe 编程生成，本站的设计灵感来源于下面的博客与开源项目，感谢开源。"
+  references_title_en: "Inspirations & References"
+  references_title_zh: "参考博客与开源项目"
+  references:
+    - name: "Henry Heffernan"
+      sub: "henryheffernan.com · portfolio-website"
+      url: "https://henryheffernan.com"
+      detail_en: "3D desk setup projecting a live HTML/CSS3D desktop website inside the monitor."
+      detail_zh: "3D 书桌场景与电脑屏幕内嵌可交互网页系统的核心灵感与架构参考。"
+    - name: "Maxime Heckel"
+      sub: "blog.maximeheckel.com"
+      url: "https://blog.maximeheckel.com"
+      detail_en: "Custom GLSL rim lighting, stippled grain and volumetric sunbeams."
+      detail_zh: "Three.js 着色器光影、微粒质感、体积光的技术参考。"
+    - name: "Josh W. Comeau"
+      sub: "joshwcomeau.com/about-josh"
+      url: "https://www.joshwcomeau.com/about-josh/"
+      detail_en: "Orthographic dotted globe card showing live distance and weather between visitor and host."
+      detail_zh: "正交投影圆点地球卡片与访客距离连线的交互效果参考。"
+    - name: "What Is The Most Complicated Lock Pattern?"
+      sub: "tang.cat/lock-game"
+      url: "https://www.youtube.com/watch?v=PKjbBQ0PBCQ"
+      detail_en: "The lock pattern that unlocks the desktop. I also made a playable version of this game, which is online at tang.cat/lock-game."
+      detail_zh: "解锁桌面的图案游戏。我基于此制作了在线网页版本： tang.cat/lock-game。"
+  stack_title_en: "Tech Stack"
+  stack_title_zh: "技术栈"
+  stack:
+    - label_en: "3D Studio"
+      label_zh: "3D 书房"
+      value_en: "Three.js WebGL + frame-synced CSS3D iframe"
+      value_zh: "Three.js WebGL 与 CSS3D 同帧投影"
+    - label_en: "Desktop UI"
+      label_zh: "网页桌面"
+      value_en: "Jekyll static build, vanilla ES modules, bundled xterm.js local terminal"
+      value_zh: "Jekyll 静态生成、原生 JS/CSS 窗口系统、本地打包的 xterm.js 终端"
+    - label_en: "Backdrops & Map"
+      label_zh: "壁纸与地图"
+      value_en: "PixiJS 8 scene lighting shader + Canvas 2D globe with Open-Meteo weather"
+      value_zh: "PixiJS 8 壁纸光影着色器 + Canvas 2D 世界地图与 Open-Meteo 实时天气"
+  tip_en: "Right-click the desktop for shortcuts. Drag a window by its title; press Esc to close."
+  tip_zh: "右键桌面打开菜单，拖动标题栏移动窗口，Esc 关闭当前窗口。"
+
+# ------------------------------------------------------------------------------
+# 4. About Me（个人）窗口 — 个人简介、胶带照片、链接与 Resume (about_me)
+# ------------------------------------------------------------------------------
+about_me:
+  path: "home / lili / about-me"
+  toolbar_meta_en: "UCAS · Cybersecurity"
+  toolbar_meta_zh: "中国科学院大学"
+  heading: "Lili Tang（唐雳雳）"
+  portrait:
+    src: "/assets/images/retro-portrait.webp"
+    alt: "Lili Tang"
+  paragraphs:
+    - en: "**Ph.D. Candidate in Cybersecurity** at **[UCAS](https://english.ucas.ac.cn/)**; **B.E. in Information Security** from **[USTC](https://en.ustc.edu.cn/)** (2022)."
+      zh: "中国科学院大学网络安全在读博士，2022 年本科毕业于中国科学技术大学信息安全专业。"
+    - en: "My doctoral research primarily focuses on the Generalized Birthday Problem and Wagner's algorithm. My current interests are LLM post-training and LLM agents for cryptanalysis and vulnerability discovery. I am also learning Lean 4 for formal verification in cryptography."
+      zh: "我的博士课题主要聚焦广义生日问题与 Wagner 算法。目前，我关注大语言模型后训练，以及利用 LLM 智能体进行密码分析与漏洞发现。我也在学习 Lean 4 和密码学形式化验证。"
+  actions:
+    research_en: "Explore Research"
+    research_zh: "研究方向"
+    terminal_en: "Open Terminal"
+    terminal_zh: "打开终端"
+  links:
+    - title_en: "GitHub"
+      title_zh: "GitHub"
+      subtitle_en: "@tl2cents"
+      subtitle_zh: "@tl2cents"
+      url: "https://github.com/tl2cents"
+      icon: "icon-terminal"
+    - title_en: "Email"
+      title_zh: "邮箱"
+      subtitle_en: "tanglili@iie.ac.cn"
+      subtitle_zh: "tanglili@iie.ac.cn"
+      url: "mailto:tanglili@iie.ac.cn"
+      icon: "icon-mail"
+    - title_en: "Resume"
+      title_zh: "Resume"
+      subtitle_en: "PDF"
+      subtitle_zh: "PDF"
+      url: "/assets/files/lili-tang-academic.pdf"
+      icon: "icon-file"
+
+# ------------------------------------------------------------------------------
+# 5. Research（研究）窗口 (research)
+#    桌面简介与研究方向按语言写成 Markdown，论文与报告复用 academic 的数据。
+# ------------------------------------------------------------------------------
+research:
+  path: "home / lili / research"
+  heading_en: "Research Interests"
+  heading_zh: "研究方向"
+  intro_en: |
+    I competed in CTFs from 2021 through the end of 2025, specializing in cryptography and blockchain. I now study large language model training and applications of AI in security.
+
+    - Large Language Models (LLM): LLM post-training (SFT & RL). Advancing and benchmarking frontier models in cryptography and cybersecurity.
+    - Cryptography + AI: Automated cryptanalysis and vulnerability discovery using LLM agents. Currently learning Lean 4 and formal verification for cryptography.
+  intro_zh: |
+    前 CTF 选手（2021-2025 年末），密码学和区块链方向。目前在研究大模型训练与 AI 在安全领域的应用。
+
+    - 大语言模型（LLM）：大语言模型后训练（SFT 与 RL），提升和评测前沿模型在密码学与网络安全任务中的能力。
+    - 密码学 + AI：利用 LLM 智能体进行自动化密码分析与漏洞发现。目前正在学习 Lean 4 和密码学形式化验证。
+  presentation_heading_en: "Presentation"
+  presentation_heading_zh: "报告"
+
+# ------------------------------------------------------------------------------
+# 6. Blogs（博客）文件夹窗口列表 (blogs)
+# ------------------------------------------------------------------------------
+blogs:
+  items:
+    - id: fast-fourier-transform
+      date: "2026-04-29"
+      category: pqc
+      category_en: "Post-Quantum & Math"
+      category_zh: "后量子与算法"
+      title_en: "Fast Fourier Transform and Number Theoretic Transform"
+      title_zh: "快速傅里叶变换与数论变换"
+      tags:
+        - FFT
+        - NTT
+        - Polynomial
+        - Post-Quantum
+      bilingual: true
+      reading_min: 18
+      url: "https://blog.tang.cat/2026/04/29/Fast-Fourier-Transform.html"
+      url_en: "https://blog.tang.cat/2026/04/29/Fast-Fourier-Transform-en.html"
+      summary_en: "The Fast Fourier Transform (FFT) is generally credited to Cooley and Tukey in 1965, although its earliest ideas can be traced back to Gauss's unpublished manuscript around 1805. FFT is one of the foundational algorithms behind modern high-performance computation: it accelerates integer multiplication and polynomial multiplication, and was named by IEEE as one of the top ten algorithms of the twentieth century. Current NIST post-quantum standards such as Kyber, Dilithium, and Falcon all involve FFT and its finite-field analogue, the Number Theoretic Transform (NTT). In addition, NTT is a critical acceleration primitive in practical zero-knowledge proof systems such as Plonk and in fully homomorphic encryption schemes such as BFV and TFHE. This article explains the mathematical theory and practical value of FFT and NTT in detail."
+      summary_zh: "快速傅里叶变换（Fast Fourier Transform）普遍认为由 Cooley 和 Tukey 在 1965 年提出，但是其最早的思想可追溯到 Gauss 约 1805 年的未刊手稿。快速傅里叶变换几乎是目前所有高性能计算的基础算法，可以有效加速整数乘法以及多项式乘法，被 IEEE 誉为 20 世纪十大算法之一。目前 NIST 后量子密码标准化中的 Kyber、Dilithium、Falcon 等方案均涉及快速傅里叶变换和它的应用变体快速数论变换（NTT）。除此之外，在零知识证明协议（比如 Plonk 协议）、全同态加密（比如 BFV、TFHE）中，NTT 都是它们落地应用必不可少的关键加速算法。本文详细介绍快速傅里叶变换与数论变换的数学理论与实际的应用价值。"
+
+    - id: parallelizable-hash-collision
+      date: "2026-04-15"
+      category: theory
+      category_en: "Cryptanalysis"
+      category_zh: "密码分析"
+      title_en: "Parallelizable Memory-Efficient Hash Collision Search"
+      title_zh: "可并行的内存高效的哈希碰撞算法"
+      tags:
+        - Collision
+        - Pollard's Rho
+        - Pollard's Lambda
+        - Distinguished Points
+      bilingual: true
+      reading_min: 12
+      url: "https://blog.tang.cat/2026/04/15/Parallelizable-Memory-Efficient-Hash-Collision.html"
+      url_en: "https://blog.tang.cat/2026/04/15/Parallelizable-Memory-Efficient-Hash-Collision-en.html"
+      summary_en: "This article discusses three generic hash-collision search methods: the birthday-paradox collision algorithm, Pollard's rho with Floyd cycle detection, and the parallelizable Pollard's lambda method based on Distinguished Points. These generic methods can be generalized in a similar way to integer factorization and discrete logarithm problems."
+      summary_zh: "本文讨论三类通用哈希碰撞搜索方法：基于生日悖论的碰撞算法（Birthday Paradox）、结合 Floyd 循环检测的 Pollard's rho 算法，以及可并行的 Pollard's Lambda 算法（Distinguished Points），这些通用算法可以类似地泛化到整数分解和离散对数问题的求解。"
+
+    - id: intro-to-sidh
+      date: "2026-04-14"
+      category: pqc
+      category_en: "Post-Quantum & Math"
+      category_zh: "后量子与算法"
+      title_en: "SIDH: Supersingular Isogeny Key Exchange"
+      title_zh: "SIDH: Supersingular Isogeny Key Exchange"
+      tags:
+        - Isogeny
+        - SIDH
+        - ECC
+        - Post-Quantum
+      bilingual: false
+      reading_min: 15
+      url: "https://blog.tang.cat/2026/04/14/Intro-to-SIDH.html"
+      summary_en: "介绍 Supersingular Isogeny Key Exchange 的核心：超奇异椭圆曲线、 J-invariant 和 Isogeny，最后介绍标准的 SIDH 协议。本文是对 Supersingular isogeny key exchange for beginners 原文的一份笔记式整理/翻译，原文更适合入门阅读。"
+      summary_zh: "介绍 Supersingular Isogeny Key Exchange 的核心：超奇异椭圆曲线、 J-invariant 和 Isogeny，最后介绍标准的 SIDH 协议。本文是对 Supersingular isogeny key exchange for beginners 原文的一份笔记式整理/翻译，原文更适合入门阅读。"
+
+    - id: zkp-groth16
+      date: "2026-01-29"
+      category: zkp
+      category_en: "Zero-Knowledge"
+      category_zh: "零知识证明"
+      title_en: "ZK-SNARK: Deep Dive into Groth16"
+      title_zh: "ZK-SNARK: Deep Dive into Groth16"
+      tags:
+        - ZKP
+        - Groth16
+        - QAP
+        - Pairing
+      bilingual: false
+      reading_min: 16
+      url: "https://blog.tang.cat/2026/01/29/ZKP-Deep-Dive-into-Groth16.html"
+      summary_en: "Groth16 is one of the most popular and efficient Zero-Knowledge Succinct Non-interactive Arguments of Knowledge (zk-SNARKs) based on Quadratic Arithmetic Programs (QAPs). This post provides a detailed walkthrough of the Groth16 protocol, covering its setup, proving, and verification phases, along with the underlying mathematical principles."
+      summary_zh: "Groth16 is one of the most popular and efficient Zero-Knowledge Succinct Non-interactive Arguments of Knowledge (zk-SNARKs) based on Quadratic Arithmetic Programs (QAPs). This post provides a detailed walkthrough of the Groth16 protocol, covering its setup, proving, and verification phases, along with the underlying mathematical principles."
+
+    - id: summary-2025
+      date: "2025-12-31"
+      category: notes
+      category_en: "Essays & Notes"
+      category_zh: "随笔与总结"
+      title_en: "2025 年终总结"
+      title_zh: "2025 年终总结"
+      tags:
+        - Summary
+        - Essays
+        - Wilderness
+      bilingual: false
+      reading_min: 8
+      url: "https://blog.tang.cat/2025/12/31/2025-Summary.html"
+      summary_en: "2025 的总结就是落落落落落起起。虽然途经低谷，但总还算是向着垭口前行。诚如《普罗米修斯》中的台词，人生是旷野，而不是轨道。2025 沿着轨道按部就班走了一年，2026 的愿景就是旷野的探索。"
+      summary_zh: "2025 的总结就是落落落落落起起。虽然途经低谷，但总还算是向着垭口前行。诚如《普罗米修斯》中的台词，人生是旷野，而不是轨道。2025 沿着轨道按部就班走了一年，2026 的愿景就是旷野的探索。"
+
+    - id: blackhat-mea-2025
+      date: "2025-09-17"
+      category: ctf
+      category_en: "CTF Writeups"
+      category_zh: "CTF 题解"
+      title_en: "BLACKHAT MEA 2025 Whack-A-Scratch"
+      title_zh: "BLACKHAT MEA 2025 Whack-A-Scratch"
+      tags:
+        - CTF
+        - Writeup
+        - Legendre-Symbol
+        - Linear-Algebra
+      bilingual: false
+      reading_min: 6
+      url: "https://blog.tang.cat/2025/09/17/BLACKHAT-MEA-2025-Whack-A-Scratch.html"
+      summary_en: "I tried the intended solution after the game. An impressive challenge about linear algebra and Legendre symbol."
+      summary_zh: "I tried the intended solution after the game. An impressive challenge about linear algebra and Legendre symbol."
+
+    - id: downunderctf-2025
+      date: "2025-07-20"
+      category: ctf
+      category_en: "CTF Writeups"
+      category_zh: "CTF 题解"
+      title_en: "DownUnderCTF 2025 Crypto Writeup"
+      title_zh: "DownUnderCTF 2025 Crypto Writeup"
+      tags:
+        - CTF
+        - Paillier
+        - LLL
+        - CMAC
+        - RSA
+      bilingual: false
+      reading_min: 11
+      url: "https://blog.tang.cat/2025/07/20/DownUnderCTF-2025-Crypto-Writeup.html"
+      summary_en: "Writeup of the crypto challenges from DownUnderCTF 2025. Exploits and source code are available in the repository tl2cents/CTF-Writeups."
+      summary_zh: "Writeup of the crypto challenges from DownUnderCTF 2025. Exploits and source code are available in the repository tl2cents/CTF-Writeups."
+
+    - id: revisiting-garbled-circuit
+      date: "2025-04-03"
+      category: theory
+      category_en: "Cryptanalysis"
+      category_zh: "密码分析"
+      title_en: "DiceCTF NIL-CIRC: Garbled Circuit Optimizations and Malicious OT Receiver"
+      title_zh: "DiceCTF NIL-CIRC: Garbled Circuit Optimizations and Malicious OT Receiver"
+      tags:
+        - Garbled-Circuit
+        - Free-XOR
+        - Half-Gate
+        - MPC
+        - Writeup
+      bilingual: false
+      reading_min: 19
+      url: "https://blog.tang.cat/2025/04/03/Revisiting-Garbled-Circuit.html"
+      summary_en: "This blog will introduce Yao's naive garbled circuit and state-of-the-art gate optimizations in the fancy-garbling library (implementation of BMR16). This blog also serves as a detailed writeup of DiceCTF 2025 NIL-CIRC."
+      summary_zh: "This blog will introduce Yao's naive garbled circuit and state-of-the-art gate optimizations in the fancy-garbling library (implementation of BMR16). This blog also serves as a detailed writeup of DiceCTF 2025 NIL-CIRC."
+
+    - id: formal-language-proof-system
+      date: "2025-03-27"
+      category: zkp
+      category_en: "Zero-Knowledge"
+      category_zh: "零知识证明"
+      title_en: "Notes on Formal Language and Generic Proof System"
+      title_zh: "Notes on Formal Language and Generic Proof System"
+      tags:
+        - ZKP
+        - R1CS
+        - QAP
+        - MoonMath
+      bilingual: false
+      reading_min: 14
+      url: "https://blog.tang.cat/2025/03/27/Notes-on-Formal-Language-and-Generic-Proof-Representations.html"
+      summary_en: "Some insightful notes from the moonmath book. Introduce definitions of formal languages, R1CS, and quadratic arithmetic programs in zero-knowledge proof systems."
+      summary_zh: "Some insightful notes from the moonmath book. Introduce definitions of formal languages, R1CS, and quadratic arithmetic programs in zero-knowledge proof systems."
+
+    - id: elliptic-curves-group-laws
+      date: "2025-01-19"
+      category: theory
+      category_en: "Cryptanalysis"
+      category_zh: "密码分析"
+      title_en: "Elliptic Curves, Group Laws and Isomorphisms"
+      title_zh: "Elliptic Curves, Group Laws and Isomorphisms"
+      tags:
+        - ECC
+        - Projective-Plane
+        - Montgomery
+        - Twisted-Edwards
+      bilingual: false
+      reading_min: 14
+      url: "https://blog.tang.cat/2025/01/19/Elliptic-Curves-Group-Laws-and-Isomorphisms.html"
+      summary_en: "Concepts of Weierstrass Curves, Projective Plane, Montgomery Curves and Twisted Edwards Curves. Brief notes and remarks of the moon-math book."
+      summary_zh: "Concepts of Weierstrass Curves, Projective Plane, Montgomery Curves and Twisted Edwards Curves. Brief notes and remarks of the moon-math book."
+
+    - id: hxp-ctf-2024
+      date: "2024-12-30"
+      category: ctf
+      category_en: "CTF Writeups"
+      category_zh: "CTF 题解"
+      title_en: "hxp CTF 2024 Writeup"
+      title_zh: "hxp CTF 2024 Writeup"
+      tags:
+        - CTF
+        - Writeup
+        - Galois-Field
+        - MITM
+      bilingual: false
+      reading_min: 12
+      url: "https://blog.tang.cat/2024/12/30/hxp-CTF-2024-Writeup.html"
+      summary_en: "Writeups for circus, cccircus, cccccircus and spiky elf. Related tags: Galois Field, MITM."
+      summary_zh: "Writeups for circus, cccircus, cccccircus and spiky elf. Related tags: Galois Field, MITM."
+
+    - id: seccon-ctf-2024
+      date: "2024-11-26"
+      category: ctf
+      category_en: "CTF Writeups"
+      category_zh: "CTF 题解"
+      title_en: "SECCON CTF 2024 Quals Writeup"
+      title_zh: "SECCON CTF 2024 Quals Writeup"
+      tags:
+        - CTF
+        - Writeup
+        - Cryptography
+        - Ethereum
+      bilingual: false
+      reading_min: 10
+      url: "https://blog.tang.cat/2024/11/26/SECCON-CTF-2024-Quals-Writeup.html"
+      summary_en: "Last week, I participated in SECCON CTF 2024 with team Never Stop Exploiting. Here are the writeups for challenges dual_summon, Tidal wave and Trillion Ether solved by me."
+      summary_zh: "Last week, I participated in SECCON CTF 2024 with team Never Stop Exploiting. Here are the writeups for challenges dual_summon, Tidal wave and Trillion Ether solved by me."
+
+    - id: intro-to-bilinear-map
+      date: "2024-08-24"
+      category: zkp
+      category_en: "Zero-Knowledge"
+      category_zh: "零知识证明"
+      title_en: "Intro to Bilinear Map"
+      title_zh: "Intro to Bilinear Map"
+      tags:
+        - Pairing
+        - MOV-Attack
+        - DDH
+        - IBE
+      bilingual: true
+      reading_min: 15
+      url: "https://blog.tang.cat/2024/08/24/Intro-to-Bilinear-Map.html"
+      url_en: "https://blog.tang.cat/2024/08/24/Intro-to-Bilinear-Map-en.md.html"
+      summary_en: "This article introduces the definition, properties of bilinear maps, and their applications in cryptography such as the MOV attack, single-round three-party DH protocol, and Identity-Based Encryption."
+      summary_zh: "介绍双线性映射（Bilinear Map）的定义、性质，以及双线性映射在密码学中的应用：MOV 攻击，单轮三方 DH 协议， Identity-Based Encryption 等。"
+
+    - id: reed-solomon-mceliece
+      date: "2024-08-09"
+      category: pqc
+      category_en: "Post-Quantum & Math"
+      category_zh: "后量子与算法"
+      title_en: "Reed-Solomon code in McEliece and Niederreiter"
+      title_zh: "Reed-Solomon code in McEliece and Niederreiter"
+      tags:
+        - Code-Based
+        - Reed-Solomon
+        - Sidelnikov-Shestakov
+        - Post-Quantum
+      bilingual: true
+      reading_min: 13
+      url: "https://blog.tang.cat/2024/08/09/Reed-Solomon-code-in-McEliece-and-Niederreiter.html"
+      url_en: "https://blog.tang.cat/2024/08/09/Reed-Solomon-code-in-McEliece-and-Niederreiter-en.html"
+      summary_en: "This article introduces the Generalized Reed-Solomon Code (GRS) along with the McEliece and Niederreiter encryption algorithms. Although GRS is a very efficient linear code, the standard McEliece implementation uses Goppa Code instead of the simpler and more efficient GRS code due to security issues with GRS encoding in the aforementioned two cryptosystems, namely the Sidelnikov-Shestakov attack. This blog provides a brief introduction to GRS linear coding and its associated attacks."
+      summary_zh: "介绍 Generalized Reed-Solomon Code（GRS），McEliece 和 Niederreiter 加密算法。GRS 虽然是非常高效的线性编码，但是在标准的 McEliece 中使用了 Goppa Code，而不是更简单高效的 GRS 编码，是因为 GRS 编码在上述两个密码体制中存在安全性问题，即 Sidelnikov-Shestakov attack。本篇博客是对 GRS 线性编码和其相关攻击的简单介绍。"
+
+    - id: hitcon-ctf-2024
+      date: "2024-07-15"
+      category: ctf
+      category_en: "CTF Writeups"
+      category_zh: "CTF 题解"
+      title_en: "HITCON CTF 2024 Qual Crypto Writeup"
+      title_zh: "HITCON CTF 2024 Qual Crypto Writeup"
+      tags:
+        - CTF
+        - Algebraic-Immunity
+        - Fast-Correlation
+        - Matrix-Trace
+      bilingual: false
+      reading_min: 20
+      url: "https://blog.tang.cat/2024/07/15/HITCON-CTF-2024-Qual-Crypto-Writeup.html"
+      summary_en: "Writeups for crypto challenges of HITCON CTF qual. The specific tags are Algebraic Immunity Attack, Fast Correlation Attack, Matrix Trace, ZKP of Factoring."
+      summary_zh: "Writeups for crypto challenges of HITCON CTF qual. The specific tags are Algebraic Immunity Attack, Fast Correlation Attack, Matrix Trace, ZKP of Factoring."
+
+    - id: r3ctf-2024
+      date: "2024-06-10"
+      category: ctf
+      category_en: "CTF Writeups"
+      category_zh: "CTF 题解"
+      title_en: "R3CTF 2024 Crypto Writeup"
+      title_zh: "R3CTF 2024 Crypto Writeup"
+      tags:
+        - CTF
+        - ECDSA
+        - BFV
+        - FHE
+      bilingual: false
+      reading_min: 18
+      url: "https://blog.tang.cat/2024/06/10/R3CTF-2024-Crypto-Writeup.html"
+      summary_en: "Writeups for R3CTF 2024, including the challenges r0,1,2system, TinySeal, and SPARROW. Amazing challenges about: poly-nonce attack of ECDSA, BFV fully homomorphic encryption, and linearization of symmetric cipher."
+      summary_zh: "Writeups for R3CTF 2024, including the challenges r0,1,2system, TinySeal, and SPARROW. Amazing challenges about: poly-nonce attack of ECDSA, BFV fully homomorphic encryption, and linearization of symmetric cipher."
+
+    - id: geekcon-ctf-2024
+      date: "2024-04-25"
+      category: ctf
+      category_en: "CTF Writeups"
+      category_zh: "CTF 题解"
+      title_en: "Geekcon CTF 2024 Writeup"
+      title_zh: "Geekcon CTF 2024 Writeup"
+      tags:
+        - CTF
+        - ZKP
+        - Cryptography
+        - Writeup
+      bilingual: false
+      reading_min: 15
+      url: "https://blog.tang.cat/2024/04/25/Geekcon-CTF-2024-Writeup.html"
+      summary_en: "Writeups for Geekcon CTF 2024, including challenges ZkMaze and all \"real\" crypto challenges. I ended up in 10th place and really appreciated the challenges. The topics related to the crypto challenges are HNP, RSA and bilinear map."
+      summary_zh: "Writeups for Geekcon CTF 2024, including challenges ZkMaze and all \"real\" crypto challenges. I ended up in 10th place and really appreciated the challenges. The topics related to the crypto challenges are HNP, RSA and bilinear map."
+
+# ------------------------------------------------------------------------------
+# 7. Projects（项目）文件夹窗口卡片与详情 (projects)
+# ------------------------------------------------------------------------------
+projects:
+  items:
+    - id: minimax-research
+      title_en: "Auto-Cryptanalysis"
+      title_zh: "自动化密码分析"
+      year: "2026"
+      category_en: "Research"
+      category_zh: "研究"
+      repo_url: "https://github.com/MiniMax-AI/Research"
+      repo_label: "MiniMax-AI/Research"
+      preview_logo: "/assets/images/logos/minimax.svg"
+      summary_en: "I am a core contributor to the MiniMax Cyber Team’s automated cryptanalysis project. We built an agent pipeline that broke numerous former NIST candidates and recent cryptographic designs without human intervention."
+      summary_zh: "作为核心贡献者参与 MiniMax Cyber Team 的自动化密码分析项目。我们构建了一个自动化密码分析的 Agent流水线，在无人工干预的情况下攻破了众多 NIST 历史候选算法和前沿的密码学体制。"
+
+    - id: lock-game
+      title_en: "The Most Complicated Lock Pattern Game"
+      title_zh: "最复杂的解锁图案"
+      year: "2026"
+      category_en: "Puzzle Game"
+      category_zh: "解谜游戏"
+      url: "https://tang.cat/lock-game"
+      url_label: "tang.cat/lock-game"
+      repo_url: "https://github.com/tl2cents/lock-game"
+      repo_label: "tl2cents/lock-game"
+      preview_image: "/assets/images/photography/dongling-pass-thumb.webp"
+      stack:
+        - "TypeScript"
+        - "Next.js"
+        - "React"
+        - "Tailwind CSS"
+      summary_en: "Find the most complicated Android-style unlock pattern by covering every distinct slope on the grid. For the inspiration, see [What Is The Most Complicated Lock Pattern?](https://www.youtube.com/watch?v=PKjbBQ0PBCQ) on YouTube."
+      summary_zh: "找一个最复杂安卓式的解锁图案，目标是用到网格中所有不同的斜率。参考 YouTube 视频：[What Is The Most Complicated Lock Pattern?
+](https://www.youtube.com/watch?v=PKjbBQ0PBCQ)."
+
+# ------------------------------------------------------------------------------
+# 8. Photography（摄影）个人相册列表 (photography)
+#    直接按列表配置图片路径即可，无需额外命名
+# ------------------------------------------------------------------------------
+photography:
+  items: []
+
+# ------------------------------------------------------------------------------
+# 9. AI Gallery（AI 相册）(ai_gallery)
+#    当前留空；后续如需添加图片，可在 items 下按需追加条目（含 src、model、prompt 等）
+# ------------------------------------------------------------------------------
+ai_gallery:
+  items: []
+
+# ------------------------------------------------------------------------------
+# 10. 3D 书房书架铭牌与藏书元数据 (bookcase)
+# ------------------------------------------------------------------------------
+bookcase:
+  left_plaque: "Literature"
+  right_plaque: "Research"
+  left_badge_en: "Literature"
+  left_badge_zh: "Literature"
+  right_badge_en: "Research"
+  right_badge_zh: "Research"
+  books:
+    - id: "su-lv-zhi-wang"
+      column: "literature"
+      title: "素履之往"
+      subtitle: "木心作品第一辑"
+      author: "木心"
+      publisher: "广西师范大学出版社 · 理想国"
+      year: "2007"
+      url: "https://book.douban.com/subject/1949679/"
+
+    - id: "qiong-mei-ka-sui-xiang-lu"
+      column: "literature"
+      title: "琼美卡随想录"
+      subtitle: "木心作品 · 散文小说系列"
+      author: "木心"
+      publisher: "上海三联书店 · 理想国"
+      year: "2020"
+      url: "https://zh.wikipedia.org/wiki/%E7%90%BC%E7%BE%8E%E5%8D%A1%E9%9A%8F%E6%83%B3%E5%BD%95"
+
+
+    - id: "man-man-zou-xin-shang-a"
+      column: "literature"
+      title: "慢慢走，欣赏啊"
+      subtitle: "朱光潜散文集"
+      author: "朱光潜"
+      publisher: "中国画报出版社"
+      year: "2015"
+      url: "https://zh.wikipedia.org/wiki/%E8%B0%88%E7%BE%8E"
+
+    - id: "xiao-wang-zi"
+      column: "literature"
+      title: "小王子"
+      subtitle: "Le Petit Prince · 马振骋译"
+      author: "[法] 圣埃克苏佩里"
+      publisher: "人民文学出版社"
+      year: "2003"
+      url: "https://book.douban.com/subject/1084336/"
+    
+    - id: "fa-lv-de-bei-lun"
+      column: "literature"
+      title: "法律的悖论"
+      subtitle: "The Paradox of Law"
+      author: "罗翔"
+      publisher: "云南人民出版社 · 果麦文化"
+      year: "2023"
+      url: "https://www.goodreads.com/book/show/203774224"
+
+    - id: "moonmath-manual"
+      column: "tech"
+      title: "The MoonMath Manual"
+      subtitle: "to zk-SNARKs · A Pen-and-Paper Introduction"
+      author: "Mirco Richter et al."
+      publisher: "Least Authority"
+      year: "2022"
+      url: "https://github.com/LeastAuthority/moonmath-manual"
+
+
+    - id: "applied-cryptography"
+      column: "tech"
+      title: "Applied Cryptography"
+      subtitle: "Protocols, Algorithms, and Source Code in C"
+      author: "Bruce Schneier"
+      publisher: "Wiley"
+      year: "1996"
+      url: "https://www.schneier.com/books/applied-cryptography/"
+
+    - id: "intro-linear-algebra"
+      column: "tech"
+      title: "Introduction to Linear Algebra"
+      subtitle: "Fifth Edition"
+      author: "Gilbert Strang"
+      publisher: "Wellesley-Cambridge Press"
+      year: "2016"
+      url: "https://math.mit.edu/linearalgebra/"
+
+    - id: "graduate-applied-crypto"
+      column: "tech"
+      title: "A Graduate Course in Applied Cryptography"
+      subtitle: "Version 0.6"
+      author: "Dan Boneh & Victor Shoup"
+      publisher: "Stanford & NYU"
+      year: "2023"
+      url: "https://toc.cryptobook.us/"
+
+    - id: "security-engineering"
+      column: "tech"
+      title: "Security Engineering"
+      subtitle: "A Guide to Building Dependable Distributed Systems · 3rd Ed."
+      author: "Ross Anderson"
+      publisher: "Wiley"
+      year: "2020"
+      url: "https://www.cl.cam.ac.uk/archive/rja14/book.html"
+
+    - id: "serious-cryptography"
+      column: "tech"
+      title: "Serious Cryptography"
+      subtitle: "A Practical Introduction to Modern Encryption"
+      author: "Jean-Philippe Aumasson"
+      publisher: "No Starch Press"
+      year: "2017"
+      url: "https://nostarch.com/seriouscrypto"
+
+# ------------------------------------------------------------------------------
+# 11. 学术主页 (/) 与简历 PDF (/resume/) 内容 (academic)
+# ------------------------------------------------------------------------------
+academic:
+  # Unified section block gradient theme: "blue" | "red" | "green"
+  theme: blue
+  profile:
+    eyebrow: Academic Homepage
+    name: Lili Tang
+    name_zh: 唐雳雳
+    photo: /assets/images/me.png
+    role: Ph.D. in Cybersecurity
+    location: Beijing, China
+    email: tanglili@iie.ac.cn
+    links:
+      - label: ORCID
+        detail: 0009-0008-7492-478X
+        url: https://orcid.org/0009-0008-7492-478X
+        icon: fab fa-orcid
+      - label: Institution
+        detail: UCAS, China
+        url: https://english.ucas.ac.cn/
+        icon: fas fa-university
+      - label: GitHub
+        detail: "@tl2cents"
+        url: https://github.com/tl2cents
+        icon: fab fa-github
+      - label: Blog
+        detail: Notes and essays
+        url: https://blog.tang.cat/
+        icon: fas fa-pen-nib
+      - label: Resume
+        detail: Academic profile · PDF
+        url: /assets/files/lili-tang-academic.pdf
+        icon: far fa-file-alt
+      # - label: About
+      #   detail: Personal profile
+      #   url: /about.html
+      #   icon: far fa-id-card
+  intro:
+    title: About Me
+    body: |
+      I am a Ph.D. student in cybersecurity at the University of Chinese Academy of Sciences (**UCAS**), advised by Prof. Xiaorui Gong. I received my B.E. degree in information security from the University of Science and Technology of China (**USTC**) in 2022. Prior to 2026, I was actively involved in CTF competitions with the NeSE team, focusing on cryptography and blockchain.
+
+      My doctoral research focuses on applied cryptography, particularly the Generalized Birthday Problem and its cryptanalytic applications. Now I am focusing on **LLM post-training** and exploring the intersection of **AI and cryptography**. **I will graduate in June 2027 and am open to opportunities.**
+
+  experience_groups:
+    - title: "Education"
+      items:
+        - period: "Aug. 2022 – Ongoing"
+          title: "Ph.D. Candidate in Cybersecurity"
+          org: "University of Chinese Academy of Sciences"
+          location: "Beijing, China"
+          logo: /assets/images/logos/ucas.svg
+          summary: "Straight-to-PhD. Major in Cybersecurity."
+        - period: "Aug. 2018 – Jul. 2022"
+          title: "B.Eng. in Information Security"
+          org: "University of Science and Technology of China"
+          location: "Hefei, China"
+          logo: /assets/images/logos/ustc.svg
+    - title: "Intern"
+      items:
+        - period: "Aug. 2026 – Present"
+          title: "Research Intern"
+          org: "MiniMax"
+          location: "Beijing, China"
+          logo: /assets/images/logos/minimax.svg
+          summary: "Post-training of MiniMax cyber models. Automated Cryptanalysis & AI for Security." 
+        - period: "Jul. 2026 – Aug. 2026"
+          title: "Post-Quantum Research Intern, Ant Research"
+          org: "Ant Group"
+          location: "Beijing, China"
+          logo: /assets/images/logos/ant-group.png
+          summary: "Conducted security analysis of ML-DSA (Dilithium) and its implementation bugs."
+        - period: "Oct. 2025 – Mar. 2026"
+          title: "Research Intern, Tencent Xuanwu Lab"
+          org: "Tencent Technology"
+          location: "Beijing, China"
+          logo: /assets/images/logos/tencent.svg
+          summary: "Automated discovery of cryptography vulnerabilities using LLM agents."
+
+  interests:
+    - id: llm
+      title: Large Language Models (LLM)
+      description: LLM post-training (SFT & RL). Advancing and benchmarking frontier models in cryptography and cybersecurity.
+    - id: cryptography-ai
+      title: Cryptography + AI
+      description: Automated cryptanalysis and vulnerability discovery using LLM agents. Currently learning Lean 4 and formal verification for cryptography.
+  news:
+    - date: July, 2026
+      pinned: true
+      text: I expect to complete my Ph.D. in **June 2027**. I'm looking for postdoctoral or other research positions in **LLM post-training, cryptography and AI, or cybersecurity**. If you find my research areas matching any opportunity, please feel free to contact me via email.
+    - date: November, 2026
+      text: We released our automated cryptanalysis results found by a MiniMax internal model. See our technical reports in [MiniMax Research](https://github.com/MiniMax-AI/Research).
+    - date: July, 2026
+      text: Our joint work on using LLM agents to discover vulnerabilities in cryptographic libraries will be presented at the **Black Hat USA 2026 Briefings**. See the [talk page](https://blackhat.com/us-26/briefings/schedule/index.html#breaking-the-unbreakable-dismantling-the-myth-of-trusted-cryptographic-libraries-on-demand-only-53162) for details.
+  #   - date: 2025
+  #     text: Add a selected research milestone or teaching activity here.
+  #   - date: 2024
+  #     text: Keep this list short so the page stays current and easy to scan.
+  publications:
+    - venue: The 46th International Cryptology Conference
+      venue_short: Crypto 2026
+      # status: To appear
+      title: On the Regularity of the Generalized Birthday Problem
+      authors: Lili Tang, Yao Sun, and Xiaorui Gong
+      highlight_author: Lili Tang
+      ratings:
+        - CCF-A
+        - CORE-A*
+      summary: "TL;DR: We study structural regularity in the Generalized Birthday Problem and its impact on practical schemes including incremental hashing and Equihash. The main contribution of this work is the complexity analysis of regular and non-regular GBP, with important implications for the $k$-$\\textsf{XOR}$ and $k$-$\\textsf{SUM}$ problems."
+      links:
+        - label: EPRINT
+          url: "https://eprint.iacr.org/2025/1351"
+        - label: Code
+          url: "https://github.com/tl2cents/Generalized-Birthday-Problem"
+    - venue: IACR Transactions on Cryptographic Hardware and Embedded Systems, 2026 (2)
+      venue_short: CHES 2026
+      # status: Published
+      title: Memory Optimizations of Wagner’s Algorithm with Applications to Equihash
+      authors: Lili Tang, Rui Ding, Yao Sun, and Xiaorui Gong
+      highlight_author: Lili Tang
+      ratings:
+        - CCF-B
+        - CORE-A
+      summary: "TL;DR: We propose a new list-item-reduction framework that reduces the memory complexity of Wagner’s algorithm from $2nN$ to $nN$ bits, thereby weakening the ASIC resistance of Equihash. This optimization has important implications for the efficient implementation of Wagner-style algorithms."
+      links:
+        - label: EPRINT
+          url: "https://eprint.iacr.org/2025/2141"
+        - label: Code
+          url: "https://github.com/tl2cents/Wagner-Algorithms"
+    - venue: IACR Transactions on Symmetric Cryptology, 2026 (3)
+      venue_short: FSE 2027
+      title: "k-Tree Revisited: Memory-Time Cost of Preimage Attack on Incremental Hashes"
+      authors: Rui Ding*, Lili Tang*, Shaomin Chen, and Xiaorui Gong
+      contribution_note: Equal Contribution
+      highlight_author: Lili Tang
+      ratings:
+        - CCF-B
+        - CORE-B
+      summary: "TL;DR: We extend post-retrieval to Wagner’s $k$-tree algorithm, reducing peak memory from exponential in $k$ to $O(k^2\\ell N)$ with only linear time overhead. Applied to preimage attacks on incremental hashes, this trade-off can substantially reduce their memory–time cost."
+      links:
+        - label: EPRINT
+          url: "https://eprint.iacr.org/2026/1835"
+        - label: Code
+          url: "https://github.com/Threonine/wagner-ktree-revisited"
+    - venue: arXiv
+      venue_short: Preprint
+      title: "A Counterexample to Tokareva’s Conjecture on Sums of Two Bent Functions"
+      authors: Yansong Feng, Hao Jiang, Guancheng Li, Tianyi Li, and Lili Tang
+      highlight_author: Lili Tang
+      summary: "TL;DR: We disprove Tokareva’s conjecture that every Boolean function on $\\mathbb{F}_2^n$ of algebraic degree at most $n/2$ can be written as a sum of two bent functions, constructing explicit counterexamples for all even $n \\ge 8$ via large-scale automated reasoning with LLM agents."
+      links:
+        - label: arXiv
+          url: "https://arxiv.org/abs/2610.32239"
+    - venue: IACR ePrint
+      venue_short: Preprint
+      title: "Two-Bit Lifting for Ternary SIS: Polynomial-Time Collision Attacks on LtHash"
+      authors: Rui Ding, Xiaorui Gong, Hao Jiang, and Lili Tang
+      highlight_author: Lili Tang
+      summary: "TL;DR: We introduce two-bit lifting for ternary SIS, reducing the query complexity of polynomial-time LtHash collision attacks while preserving ternary coefficients. For LtHash16, the attack uses about $2^{81}$ hash queries."
+      links:
+        - label: EPRINT
+          url: "https://eprint.iacr.org/2026/2083"
+  talks:
+    - event: Black Hat USA 2026 Briefings
+      title: "Breaking the Unbreakable: Dismantling the Myth of Trusted Cryptographic Libraries"
+      authors: Guannan Wang, Lili Tang, and Guancheng Li
+      speakers:
+        - Guannan Wang
+        - Lili Tang
+      highlight_speaker: Lili Tang
+      date: Aug 1-6, 2026
+      location: Las Vegas
+      status: On Demand
+      tags:
+        - Black Hat USA
+      links:
+        - label: Link
+          url: "https://blackhat.com/us-26/briefings/schedule/index.html#breaking-the-unbreakable-dismantling-the-myth-of-trusted-cryptographic-libraries-on-demand-only-53162"
+        - label: Slide
+          url: "https://i.blackhat.com/BH-USA-26/Presentations/BHUS26-Wang-Breaking-the-Unbreakable-Slides.pdf"
+  award_blocks:
+    - label: Selected Awards
+      title: Capture The Flag (CTF)
+      experience_group:
+        title: "CTF Team"
+        items:
+          - period: "Mar. 2022 – Ongoing"
+            title: "NeSE Team"
+            org: "Institute of Information Engineering, UCAS"
+            location: "Beijing, China"
+            logo: /assets/images/logos/nese.png
+            summary: "Crypto & Blockchain."
+            links:
+              - label: "nese.team"
+                url: "https://nese.team/"
+          - period: "Oct. 2021 – Mar. 2022"
+            title: "Nebula Team"
+            org: "USTC"
+            location: "Hefei, China"
+            logo: /assets/images/logos/nebula.png
+            summary: "Crypto & Reverse Engineering."
+            links:
+              - label: "nebuu.la"
+                url: "https://www.nebuu.la/"
+      note: "I was one of NeSE's top two contributors from 2022 to 2025. Over the same period, NeSE consistently ranked in [CTFtime](https://ctftime.org/team/13575)'s global top 10 teams (3rd in 2022, 7th in 2023, 8th in 2024, and 5th in 2025). See more awards at [nese.team](https://nese.team/awards/) and related writeups on [my blog](https://blog.tang.cat/archive.html). I also enjoy solving challenges on [CryptoHack](https://cryptohack.org/) and completed all of them in July 2024, [ranking 24th](https://cryptohack.org/user/IcingMoon/) globally at the time."
+      items:
+        - title: Crypto CTF 2025
+          result: 2nd Place
+          year: 2025
+          url: https://ctftime.org/event/2577/
+          description: "NeSE's crypto team: tl2cents (me), deebato, and Threonine."
+          tags:
+            - Captain
+            - All Kill
+        - title: N1CTF 2025
+          result: 1st Place
+          year: 2025
+          url: https://nese.team/awards/2025/
+          tags:
+            - With NeSE
+        - title: 0CTF 2025
+          result: 2nd Place
+          year: 2025
+          url: https://nese.team/awards/2025/
+          tags:
+            - With NeSE
+        - title: NSU-Crypto Olympiad 2024
+          result: 2nd Place
+          year: 2024
+          url: https://nsucrypto.nsu.ru/archive/2024/total_results/#data
+          description: "Team: Lili Tang, Chenyu Li, and Hao Jiang"
+          tags:
+            - Silver Medal
+            - Crypto
+            - Olympiad
+        - title: CyberSecurityRumble Quals 2024
+          result: 3rd Place
+          year: 2024
+          url: https://nese.team/awards/2024/
+          tags:
+            - With NeSE
+            - Top Contributor
+        - title: DEF CON CTF Qualifier 2024
+          result: 9th Place
+          year: 2024
+          url: https://nese.team/awards/2024/
+          description: First independent team from mainland China to qualify for DEFCON Finals.
+          tags:
+            - With NeSE
+  # sections:
+  #   - label: Teaching
+  #     title: Teaching
+  #     items:
+  #       - Course or reading group entry, term and role.
+  #       - Tutorial, lab, or guest lecture entry.
+  #   - label: Service
+  #     title: Service & Links
+  #     items:
+  #       - Reviewing, organizing, mentoring, or community service.
+  #       - Add Google Scholar, ORCID, DBLP, or CV links when available.

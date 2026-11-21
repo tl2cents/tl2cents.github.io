@@ -1,0 +1,24 @@
+<div class="desktop-world" id="desktop-world" role="region" aria-label="Desktop wallpaper">
+  <div class="world-scene" id="world-scene" aria-hidden="true"></div>
+  <script>window.TangSceneBootstrap?.mount(document.getElementById('world-scene'));</script>
+
+</div>
+
+<section class="os-window world-window" id="window-world" role="dialog" aria-labelledby="title-world" data-window="world" style="--window-x: 22%; --window-y: 5%; --window-width: 820px;" hidden>
+  <div class="window-titlebar" data-drag><h2 id="title-world"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-photo"></use></svg> <span data-desktop-name="world">Wallpapers</span></h2><div class="window-controls"><button data-minimize="world" aria-label="Minimize Wallpapers"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-minimize"></use></svg></button><button data-close="world" aria-label="Close Wallpapers"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"></use></svg></button></div></div>
+  <div class="window-toolbar scene-toolbar"><span data-world-zh="当前壁纸" data-world-en="Current wallpaper">Current wallpaper</span><span class="toolbar-meta" id="world-era-status">Evening Clouds</span></div>
+  <div class="window-content wallpaper-content">
+    <div class="scene-loading-note"><span id="scene-load-status" role="status" aria-live="polite"></span><button id="scene-retry" class="world-text-button" type="button" data-world-zh="重试" data-world-en="Try again" hidden>Try again</button></div>
+    <h3 class="scene-gallery-heading" data-world-zh="选择壁纸" data-world-en="Choose a wallpaper">Choose a wallpaper</h3>
+    <div class="scene-gallery" id="era-destinations" aria-label="Choose a wallpaper">
+      <button type="button" class="scene-destination is-selected" data-era="clouds" aria-pressed="true"><span class="scene-thumbnail"><img alt="" decoding="async"></span><b>Evening Clouds</b></button>
+      <button type="button" class="scene-destination" data-era="present" aria-pressed="false"><span class="scene-thumbnail"><img alt="" decoding="async"></span><b>Sunlit Study</b></button>
+      <button type="button" class="scene-destination" data-era="future" aria-pressed="false"><span class="scene-thumbnail"><img alt="" decoding="async"></span><b>Glass Garden</b></button>
+      <button type="button" class="scene-destination" data-era="republic" aria-pressed="false"><span class="scene-thumbnail"><img alt="" decoding="async"></span><b>Forest Light</b></button>
+      <button type="button" class="scene-destination" data-era="tang" aria-pressed="false"><span class="scene-thumbnail"><img alt="" decoding="async"></span><b>Distant Peaks</b></button>
+      <button type="button" class="scene-destination" data-era="mingqing" aria-pressed="false"><span class="scene-thumbnail"><img alt="" decoding="async"></span><b>Water Lane</b></button>
+      <button type="button" class="scene-destination" data-era="ice" aria-pressed="false"><span class="scene-thumbnail"><img alt="" decoding="async"></span><b>Snowfield</b></button>
+      <button type="button" class="scene-destination" data-era="chaos" aria-pressed="false"><span class="scene-thumbnail"><img alt="" decoding="async"></span><b>Starfield</b></button>
+    </div>
+  </div><footer class="window-status"><span data-world-zh="选择后自动保存" data-world-en="Your selection is saved automatically">Your selection is saved automatically</span></footer>
+</section>

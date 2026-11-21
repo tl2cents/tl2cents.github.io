@@ -1,0 +1,416 @@
+---
+layout: base
+full_width: true
+type: webpage
+comment: false
+---
+{%- assign academic = site.data.config.academic -%}
+{%- assign profile = academic.profile -%}
+{%- assign profile_photo = profile.photo | default: profile.avatar -%}
+{%- assign blog_url = site.preview_blog_url | default: site.data.config.site_identity.blog_url | default: 'https://blog.tang.cat/' -%}
+{%- assign theme_name = academic.theme | default: 'blue' -%}
+
+<div class="layout--academic" data-academic-theme="{{ theme_name | escape }}">
+  <header class="academic-topbar" data-academic-navigator>
+    <div class="academic-topbar__inner">
+      <a class="academic-topbar__identity" href="{{ blog_url }}" aria-label="Visit Tanglee Blog">
+        {%- include svg/logo.svg -%}
+        <span>Tanglee Blog</span>
+        <span class="academic-topbar__identity-arrow" aria-hidden="true">↗</span>
+      </a>
+      <nav class="academic-topbar__sections" aria-label="Academic page sections" data-academic-section-markers>
+        <a href="#about-me" data-academic-section-link>About Me</a>
+        {%- if academic.news -%}<a href="#news" data-academic-section-link>News</a>{%- endif -%}
+        {%- if academic.experience_groups or academic.experience or academic.education -%}<a href="#experience" data-academic-section-link>Experience</a>{%- endif -%}
+        {%- if academic.publications or academic.talks -%}<a href="#publications" data-academic-section-link>Publications</a>{%- endif -%}
+        {%- if academic.sections -%}
+          {%- for section in academic.sections -%}
+            <a href="#section-{{ forloop.index }}" data-academic-section-link>{{ section.title }}</a>
+          {%- endfor -%}
+        {%- endif -%}
+        {%- if academic.award_blocks -%}
+          {%- for award_block in academic.award_blocks -%}
+            {%- if award_block.items.size > 0 or award_block.experience_group.items.size > 0 -%}<a href="#awards-{{ forloop.index }}" data-academic-section-link>CTF</a>{%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+      </nav>
+      <div class="academic-mode-switch" aria-label="Website style">
+        <span aria-current="page">Academic</span>
+        <a href="{{ '/retro/' | relative_url }}" aria-label="Explore the interactive desktop">Desktop<span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="academic-shell">
+    <main class="academic-main" aria-label="Academic homepage content">
+      <section class="academic-section academic-section--intro" id="about-me" data-academic-section="About Me">
+        <div class="academic-hero">
+          {%- if profile_photo -%}
+            <figure class="academic-hero__portrait">
+              <div class="academic-portrait-frame">
+                {% include portrait-clip.html %}
+                <img src="{{ profile_photo | relative_url }}" alt="Portrait of {{ profile.name | default: 'academic profile' }}" decoding="async">
+              </div>
+            </figure>
+          {%- endif -%}
+          <div class="academic-hero__info">
+            <div class="academic-hero__title-row">
+              <h1><span>{{ profile.name }}</span>{% if profile.name_zh %} <span class="academic-hero__name-zh" lang="zh-Hans">{{ profile.name_zh }}</span>{% endif %}</h1>
+            </div>
+
+            <div class="academic-hero__meta">
+              {%- if profile.location -%}
+                <span><i class="fas fa-map-marker-alt" aria-hidden="true"></i>{{ profile.location }}</span>
+              {%- endif -%}
+              {%- if profile.email -%}
+                <a href="mailto:{{ profile.email }}"><i class="far fa-envelope" aria-hidden="true"></i>{{ profile.email }}</a>
+              {%- endif -%}
+            </div>
+
+            {%- if profile.links -%}
+              <ul class="academic-links" aria-label="Profile links">
+                {%- for link in profile.links -%}
+                  <li>
+                    {%- assign profile_link = link.url -%}
+                    {%- if link.label == 'Blog' -%}
+                      {%- assign profile_link = blog_url -%}
+                    {%- elsif link.url contains '://' -%}
+                    {%- else -%}
+                      {%- assign profile_link = link.url | relative_url -%}
+                    {%- endif -%}
+                    <a href="{{ profile_link }}"{% if link.label == 'Resume' %} type="application/pdf"{% elsif link.url contains '://' %} target="_blank" rel="noopener noreferrer"{% endif %}{% if link.detail %} title="{{ link.detail }}"{% endif %}>
+                      {%- if link.icon -%}<i class="{{ link.icon }}" aria-hidden="true"></i>{%- endif -%}
+                      <span>{{ link.label }}</span>
+                    </a>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </div>
+        </div>
+
+        <div class="academic-subdivider" role="heading" aria-level="2">
+          <span>Short Bio</span>
+        </div>
+
+        <div class="academic-intro__body">{{ academic.intro.body | markdownify }}</div>
+
+        {%- if academic.interests -%}
+          <div class="academic-intro__interests" id="research-interests">
+            <div class="academic-subdivider" role="heading" aria-level="2">
+              <span>Research Interests</span>
+            </div>
+            <div class="academic-interest-grid">
+              {%- for interest in academic.interests -%}
+                <article class="academic-interest">
+                  <h3>{{ interest.title }}</h3>
+                  {{ interest.description | markdownify }}
+                </article>
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endif -%}
+      </section>
+
+      {%- if academic.news -%}
+        <section class="academic-section" id="news" data-academic-section="News">
+          <div class="academic-section__heading">
+            <p class="academic-section__label">Updates</p>
+            <h2>News</h2>
+          </div>
+          <ol class="academic-news">
+            {%- for item in academic.news -%}
+              <li class="academic-news__item{% if item.pinned %} academic-news__item--pinned{% endif %}">
+                {%- if item.pinned -%}
+                  <i class="fas fa-thumbtack academic-news__pin-mark" aria-hidden="true"></i>
+                {%- endif -%}
+                <div class="academic-news__meta">
+                  <time>{{ item.date }}</time>
+                </div>
+                <div class="academic-news__content">{{ item.text | markdownify }}</div>
+              </li>
+            {%- endfor -%}
+          </ol>
+        </section>
+      {%- endif -%}
+
+      {%- if academic.experience_groups or academic.experience or academic.education -%}
+        <section class="academic-section academic-section--experience" id="experience" data-academic-section="Experience">
+          <div class="academic-section__heading">
+            <p class="academic-section__label">Background</p>
+            <h2>Experience</h2>
+          </div>
+          {%- if academic.experience_groups -%}
+            {%- for group in academic.experience_groups -%}
+              {%- include academic-experience-group.html group=group -%}
+            {%- endfor -%}
+          {%- endif -%}
+        </section>
+      {%- endif -%}
+
+      {%- if academic.publications or academic.talks -%}
+        <section class="academic-section academic-section--publications" id="publications" data-academic-section="Publications">
+          <div class="academic-section__heading academic-section__heading--publications">
+            <p class="academic-section__label">Selected Work</p>
+            <h2>Publications{% if academic.talks %} &amp; Presentations{% endif %}</h2>
+          </div>
+          {%- if academic.publications -%}
+            <div class="academic-publications">
+              {%- for publication in academic.publications -%}
+                <article class="academic-publication">
+                  <div class="academic-publication__header">
+                    <h3>{{ publication.title }}</h3>
+                    {%- if publication.venue_short -%}
+                      <span class="academic-publication__tag">{{ publication.venue_short }}</span>
+                    {%- endif -%}
+                  </div>
+                  {%- assign _publication_authors = publication.authors -%}
+                  {%- if publication.contribution_note -%}
+                    {%- capture _contribution_mark -%}<sup class="academic-publication__contribution-mark" title="{{ publication.contribution_note | escape }}">*</sup>{%- endcapture -%}
+                    {%- assign _publication_authors = _publication_authors | replace: '*', _contribution_mark -%}
+                  {%- endif -%}
+                  {%- if publication.highlight_author -%}
+                    {%- capture _highlighted_author -%}<strong class="academic-publication__author-highlight">{{ publication.highlight_author }}</strong>{%- endcapture -%}
+                    {%- assign _publication_authors = _publication_authors | replace: publication.highlight_author, _highlighted_author -%}
+                  {%- endif -%}
+                  <p class="academic-publication__authors">
+                    {{- _publication_authors -}}
+                    {%- if publication.contribution_note -%}
+                    <span class="academic-publication__contribution-note">
+                      <span class="academic-publication__contribution-note-mark" aria-hidden="true">*</span>
+                      <span>{{ publication.contribution_note }}</span>
+                    </span>
+                    {%- endif -%}
+                  </p>
+                  {%- if publication.summary or publication.links or publication.ratings -%}
+                    <details class="academic-publication__details">
+                      <summary class="academic-publication__details-toggle" aria-label="Toggle details for {{ publication.title | escape }}">
+                        {%- if publication.venue or publication.status -%}
+                          <span class="academic-publication__venue academic-publication__venue--toggle">
+                            {%- if publication.venue -%}<span>{{ publication.venue }}</span>{%- endif -%}
+                            {%- if publication.status -%}
+                              <span class="academic-publication__status">{{ publication.status }}</span>
+                            {%- endif -%}
+                          </span>
+                        {%- else -%}
+                          <span aria-hidden="true"></span>
+                        {%- endif -%}
+                        <span class="academic-publication__details-action">
+                          <span class="academic-publication__details-action-label academic-publication__details-action-label--closed">Show details</span>
+                          <span class="academic-publication__details-action-label academic-publication__details-action-label--open">Hide details</span>
+                          <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                        </span>
+                      </summary>
+                      <div class="academic-publication__details-content">
+                        {%- if publication.summary -%}
+                          <blockquote class="academic-publication__summary">
+                            {{ publication.summary | markdownify }}
+                          </blockquote>
+                        {%- endif -%}
+                        {%- if publication.links or publication.ratings -%}
+                          <div class="academic-publication__meta-row">
+                            {%- if publication.links -%}
+                              <div class="academic-publication__links">
+                                {%- for link in publication.links -%}
+                                  {%- assign _link_label = link.label | downcase -%}
+                                  {%- assign _link_class = '' -%}
+                                  {%- if _link_label contains 'eprint' or _link_label contains 'arxiv' -%}
+                                    {%- assign _link_class = ' academic-publication__link--eprint' -%}
+                                  {%- elsif _link_label contains 'code' -%}
+                                    {%- assign _link_class = ' academic-publication__link--code' -%}
+                                  {%- endif -%}
+                                  <a class="academic-publication__link{{ _link_class }}" href="{{ link.url }}">{{ link.label }}</a>
+                                {%- endfor -%}
+                              </div>
+                            {%- endif -%}
+                            {%- if publication.ratings -%}
+                              <div class="academic-publication__ratings" aria-label="Conference ratings">
+                                {%- for rating in publication.ratings -%}
+                                  {%- assign _rating_label = rating | downcase -%}
+                                  {%- assign _rating_class = '' -%}
+                                  {%- if _rating_label contains 'ccf' -%}
+                                    {%- assign _rating_class = ' academic-publication__rating--ccf' -%}
+                                  {%- elsif _rating_label contains 'core' -%}
+                                    {%- assign _rating_class = ' academic-publication__rating--core' -%}
+                                  {%- endif -%}
+                                  <span class="academic-publication__rating{{ _rating_class }}">{{ rating }}</span>
+                                {%- endfor -%}
+                              </div>
+                            {%- endif -%}
+                          </div>
+                        {%- endif -%}
+                      </div>
+                    </details>
+                  {%- elsif publication.venue or publication.status -%}
+                    <p class="academic-publication__venue">
+                      {%- if publication.venue -%}<span>{{ publication.venue }}</span>{%- endif -%}
+                      {%- if publication.status -%}
+                        <span class="academic-publication__status">{{ publication.status }}</span>
+                      {%- endif -%}
+                    </p>
+                  {%- endif -%}
+                </article>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+
+          {%- if academic.talks -%}
+            <div class="academic-talks-subsection" id="talks">
+              <div class="academic-subsection__header">
+                <h3>Talks &amp; Presentations</h3>
+              </div>
+              <div class="academic-talks">
+                {%- for talk in academic.talks -%}
+                  <article class="academic-talk">
+                    <div class="academic-talk__header">
+                      <h4>{{ talk.title }}</h4>
+                      {%- if talk.tags -%}
+                        <div class="academic-talk__header-tags">
+                          {%- for tag in talk.tags -%}
+                            <span class="academic-talk__tag">{{ tag }}</span>
+                          {%- endfor -%}
+                        </div>
+                      {%- endif -%}
+                    </div>
+                    {%- assign _talk_authors = talk.authors | default: talk.speakers -%}
+                    {%- if _talk_authors -%}
+                      {%- assign _talk_speakers_html = _talk_authors -%}
+                      {%- if talk.authors and talk.speakers -%}
+                        {%- for _speaker in talk.speakers -%}
+                          {%- capture _speaker_with_mark -%}{{ _speaker }}<sup class="academic-talk__speaker-mark" aria-label="Speaker" title="Speaker"><i class="fas fa-microphone" aria-hidden="true"></i></sup>{%- endcapture -%}
+                          {%- assign _talk_speakers_html = _talk_speakers_html | replace: _speaker, _speaker_with_mark -%}
+                        {%- endfor -%}
+                      {%- endif -%}
+                      {%- assign _talk_highlight_speaker = talk.highlight_speaker | default: talk.highlight_author -%}
+                      {%- if _talk_highlight_speaker -%}
+                        {%- capture _highlighted_speaker -%}<strong class="academic-talk__speaker-highlight">{{ _talk_highlight_speaker }}</strong>{%- endcapture -%}
+                        {%- assign _talk_speakers_html = _talk_speakers_html | replace: _talk_highlight_speaker, _highlighted_speaker -%}
+                      {%- endif -%}
+                      <p class="academic-talk__speakers">
+                        {{- _talk_speakers_html -}}
+                        {%- if talk.authors and talk.speakers -%}
+                        <span class="academic-talk__speaker-note">
+                          <i class="fas fa-microphone" aria-hidden="true"></i>
+                          <span>Speakers</span>
+                        </span>
+                        {%- endif -%}
+                      </p>
+                    {%- endif -%}
+                    {%- if talk.event or talk.date or talk.location or talk.status -%}
+                      <div class="academic-talk__details">
+                        {%- if talk.event -%}<span>{{ talk.event }}</span>{%- endif -%}
+                        {%- if talk.date -%}<span>{{ talk.date }}</span>{%- endif -%}
+                        {%- if talk.location -%}<span>{{ talk.location }}</span>{%- endif -%}
+                        {%- if talk.status -%}<span>{{ talk.status }}</span>{%- endif -%}
+                      </div>
+                    {%- endif -%}
+                    {%- if talk.links -%}
+                      <div class="academic-talk__tags">
+                        {%- for link in talk.links -%}
+                          {%- if link.url -%}
+                            <a href="{{ link.url }}">{{ link.label }}</a>
+                          {%- else -%}
+                            <span>{{ link.label }}</span>
+                          {%- endif -%}
+                        {%- endfor -%}
+                      </div>
+                    {%- endif -%}
+                  </article>
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- endif -%}
+        </section>
+      {%- endif -%}
+
+      {%- if academic.sections -%}
+        <div class="academic-section-pair">
+          {%- for section in academic.sections -%}
+            <section class="academic-section academic-section--compact" id="section-{{ forloop.index }}" data-academic-section="{{ section.title | escape }}">
+              <div class="academic-section__heading">
+                <p class="academic-section__label">{{ section.label }}</p>
+                <h2>{{ section.title }}</h2>
+              </div>
+              <ul class="academic-list">
+                {%- for item in section.items -%}
+                  <li>{{ item | markdownify | remove: '<p>' | remove: '</p>' | strip }}</li>
+                {%- endfor -%}
+              </ul>
+            </section>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- if academic.award_blocks -%}
+        {%- for award_block in academic.award_blocks -%}
+          {%- if award_block.items.size > 0 or award_block.experience_group.items.size > 0 -%}
+            <section class="academic-section academic-section--awards" id="awards-{{ forloop.index }}" data-academic-section="Awards">
+              <div class="academic-section__heading academic-section__heading--awards">
+                {%- unless award_block.experience_group.items.size > 0 -%}
+                  <p class="academic-section__label">{{ award_block.label | default: "Selected Awards" }}</p>
+                {%- endunless -%}
+                {%- if award_block.title -%}
+                  <h2>{{ award_block.title }}</h2>
+                {%- endif -%}
+              </div>
+              {%- if award_block.experience_group.items.size > 0 -%}
+                {%- include academic-experience-group.html group=award_block.experience_group -%}
+                {%- if award_block.items.size > 0 -%}
+                  <div class="academic-subsection__header academic-awards__heading">
+                    <h3>{{ award_block.label | default: "Selected Awards" }}</h3>
+                  </div>
+                {%- endif -%}
+              {%- endif -%}
+              {%- if award_block.items.size > 0 -%}
+                <div class="academic-awards">
+                  {%- for award in award_block.items -%}
+                    <article class="academic-award">
+                      <time>{{ award.year }}</time>
+                      <div class="academic-award__body">
+                        <div class="academic-award__header">
+                          <strong>
+                            {%- if award.url -%}
+                              <a href="{{ award.url }}">{{ award.title }}</a>
+                            {%- else -%}
+                              {{ award.title }}
+                            {%- endif -%}
+                          </strong>
+                          <span>{{ award.result }}</span>
+                        </div>
+                        {%- if award.description -%}
+                          <div class="academic-award__description">{{ award.description | markdownify }}</div>
+                        {%- endif -%}
+                        {%- if award.tags -%}
+                          <div class="academic-award__tags">
+                            {%- for tag in award.tags -%}
+                              <span>{{ tag }}</span>
+                            {%- endfor -%}
+                          </div>
+                        {%- endif -%}
+                      </div>
+                    </article>
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+              {%- if award_block.note -%}
+                {%- assign _blog_url_slash = blog_url -%}
+                {%- assign _blog_url_tail = blog_url | slice: -1, 1 -%}
+                {%- unless _blog_url_tail == '/' -%}
+                  {%- assign _blog_url_slash = blog_url | append: '/' -%}
+                {%- endunless -%}
+                <aside class="academic-awards__note" aria-label="Awards note">
+                  <strong>More about CTF</strong>
+                  <div>{{ award_block.note | replace: 'https://blog.tang.cat/', _blog_url_slash | markdownify }}</div>
+                </aside>
+              {%- endif -%}
+            </section>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </main>
+  </div>
+</div>
+
+<script>
+  {% include scripts/academic-profile.js %}
+</script>

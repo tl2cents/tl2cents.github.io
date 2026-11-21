@@ -1,0 +1,5 @@
+.desktop-world{--world-sky:#f4d5ad;--world-ground:#81967d;--world-accent:#b8543b;--world-glow:#fff1c8;--world-ink:#51463b;position:absolute;inset:0;pointer-events:none;overflow:hidden;color:var(--world-ink)}
+.world-scene{position:absolute;inset:0;opacity:1;transition:opacity .35s;z-index:0}
+.world-scene>svg{width:100%;height:100%;object-fit:cover}
+.world-mobile-stage{position:absolute;inset:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.world-scene{transition:none!important}}

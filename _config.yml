@@ -1,0 +1,23 @@
+title: "Lili Tang · Academic Homepage"
+description: "Research, publications, talks, and selected achievements of Lili Tang."
+url: "https://tang.cat"
+baseurl: ""
+lang: en
+timezone: Asia/Shanghai
+markdown: kramdown
+sass:
+  style: compressed
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - vendor
+  - preview-local.sh
+  - tools
+  - output
+  - tmp
+  - package.json
+  - package-lock.json
+  - node_modules
+  - tests
+  - docs

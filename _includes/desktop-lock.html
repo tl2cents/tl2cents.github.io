@@ -1,0 +1,20 @@
+<section class="desktop-lock-gate" id="desktop-lock-gate" role="dialog" aria-modal="true" aria-labelledby="desktop-lock-title">
+  <div class="desktop-lock-clock" aria-hidden="true">
+    <div class="desktop-lock-date" id="desktop-lock-date"></div>
+    <div class="desktop-lock-time" id="desktop-lock-time"></div>
+  </div>
+  <div class="desktop-lock-utilities"><button type="button" class="desktop-lock-theme" data-lock-theme aria-label="Use dark appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-moon"></use></svg></button><button type="button" class="desktop-lock-language" data-lock-language aria-label="Switch to Chinese">中文</button></div>
+  <div class="desktop-lock-login">
+    <!-- Scenic avatar copied unchanged from tanglee-blog/assets/images/profile-github.jpg. -->
+    <div class="desktop-lock-person"><img src="{{ '/assets/images/lock-landscape.jpg' | relative_url }}" width="80" height="80" alt="" decoding="async"><h1 id="desktop-lock-title" data-lock-copy="gateTitle">Lili Tang</h1></div>
+    <div data-pattern-lock="gate"></div>
+    <p class="desktop-lock-load-error" data-lock-copy="loadError" hidden>The puzzle could not load. Reload the page or use the links below.</p>
+    <div class="desktop-lock-recovery">
+      <div class="desktop-lock-recovery-actions">
+        <button type="button" data-lock-forgot aria-expanded="false" aria-controls="desktop-lock-hint" data-lock-copy="forgot">Forgot password?</button>
+      </div>
+      <p class="desktop-lock-hint" id="desktop-lock-hint" data-lock-copy="hint" role="note" hidden>Use all nine dots. Give every line a different slope.</p>
+    </div>
+  </div>
+  <nav class="desktop-lock-exits" aria-label="Other pages"><a href="{{ '/' | relative_url }}" data-lock-copy="academic">Academic</a><a href="{{ blog_url }}" data-lock-copy="blog">Blog</a></nav>
+</section>

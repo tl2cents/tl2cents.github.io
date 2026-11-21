@@ -1,0 +1,202 @@
+{
+  "date": "2026-10-07",
+  "mode": "built-in image_gen",
+  "useCase": "precise-object-edit",
+  "encoding": "cwebp -lossless -m 6; only mobile and thumb downscaled",
+  "upscaling": false,
+  "promptSet": "docs/atlas-refined-prompts.json",
+  "presentPrompt": "docs/cinema-wallpaper-refinement-prompt.txt",
+  "generatedOrigins": {
+    "present": "exec-4d5c154e-64c4-4452-bc62-eae38c8c28ad.png (reused existing approved sunny refinement)",
+    "republic": "exec-e38b4cc9-d574-4c44-9891-e81d78768aa2.png",
+    "tang": "exec-2f2131f2-bf9f-49c8-ac2a-6ca35c7c0898.png",
+    "mingqing": "exec-9e21495c-4fd9-4757-9212-86c7c8f3cf55.png",
+    "future": "exec-3fe86121-6dcd-4926-a450-a9165fc5a896.png",
+    "ice": "exec-68879d53-d073-4e02-bed1-baf213e8c7cc.png",
+    "chaos": "exec-0386c522-9905-4638-91da-5889a54d389f.png"
+  },
+  "assets": [
+    {
+      "id": "present",
+      "source": "docs/atlas-refined-source/present.png",
+      "sourceBytes": 3031468,
+      "variants": [
+        {
+          "file": "assets/images/atlas-refined/present.webp",
+          "width": 1586,
+          "height": 992,
+          "bytes": 2126904,
+          "sourcePixelsEqual": true
+        },
+        {
+          "file": "assets/images/atlas-refined/present-mobile.webp",
+          "width": 960,
+          "height": 601,
+          "bytes": 799032
+        },
+        {
+          "file": "assets/images/atlas-refined/present-thumb.webp",
+          "width": 320,
+          "height": 201,
+          "bytes": 104486
+        }
+      ]
+    },
+    {
+      "id": "republic",
+      "source": "docs/atlas-refined-source/republic.png",
+      "sourceBytes": 3312934,
+      "variants": [
+        {
+          "file": "assets/images/atlas-refined/republic.webp",
+          "width": 1586,
+          "height": 992,
+          "bytes": 2428106,
+          "sourcePixelsEqual": true
+        },
+        {
+          "file": "assets/images/atlas-refined/republic-mobile.webp",
+          "width": 960,
+          "height": 601,
+          "bytes": 907324
+        },
+        {
+          "file": "assets/images/atlas-refined/republic-thumb.webp",
+          "width": 320,
+          "height": 201,
+          "bytes": 117510
+        }
+      ]
+    },
+    {
+      "id": "tang",
+      "source": "docs/atlas-refined-source/tang.png",
+      "sourceBytes": 3111368,
+      "variants": [
+        {
+          "file": "assets/images/atlas-refined/tang.webp",
+          "width": 1586,
+          "height": 992,
+          "bytes": 2256790,
+          "sourcePixelsEqual": true
+        },
+        {
+          "file": "assets/images/atlas-refined/tang-mobile.webp",
+          "width": 960,
+          "height": 601,
+          "bytes": 852084
+        },
+        {
+          "file": "assets/images/atlas-refined/tang-thumb.webp",
+          "width": 320,
+          "height": 201,
+          "bytes": 111830
+        }
+      ]
+    },
+    {
+      "id": "mingqing",
+      "source": "docs/atlas-refined-source/mingqing.png",
+      "sourceBytes": 2836686,
+      "variants": [
+        {
+          "file": "assets/images/atlas-refined/mingqing.webp",
+          "width": 1586,
+          "height": 992,
+          "bytes": 1911164,
+          "sourcePixelsEqual": true
+        },
+        {
+          "file": "assets/images/atlas-refined/mingqing-mobile.webp",
+          "width": 960,
+          "height": 601,
+          "bytes": 700512
+        },
+        {
+          "file": "assets/images/atlas-refined/mingqing-thumb.webp",
+          "width": 320,
+          "height": 201,
+          "bytes": 89464
+        }
+      ]
+    },
+    {
+      "id": "ice",
+      "source": "docs/atlas-refined-source/ice.png",
+      "sourceBytes": 2694558,
+      "variants": [
+        {
+          "file": "assets/images/atlas-refined/ice.webp",
+          "width": 1586,
+          "height": 992,
+          "bytes": 2030272,
+          "sourcePixelsEqual": true
+        },
+        {
+          "file": "assets/images/atlas-refined/ice-mobile.webp",
+          "width": 960,
+          "height": 601,
+          "bytes": 774688
+        },
+        {
+          "file": "assets/images/atlas-refined/ice-thumb.webp",
+          "width": 320,
+          "height": 201,
+          "bytes": 102478
+        }
+      ]
+    },
+    {
+      "id": "chaos",
+      "source": "docs/atlas-refined-source/chaos.png",
+      "sourceBytes": 2538238,
+      "variants": [
+        {
+          "file": "assets/images/atlas-refined/chaos.webp",
+          "width": 1586,
+          "height": 992,
+          "bytes": 1942948,
+          "sourcePixelsEqual": true
+        },
+        {
+          "file": "assets/images/atlas-refined/chaos-mobile.webp",
+          "width": 960,
+          "height": 601,
+          "bytes": 713720
+        },
+        {
+          "file": "assets/images/atlas-refined/chaos-thumb.webp",
+          "width": 320,
+          "height": 201,
+          "bytes": 89352
+        }
+      ]
+    },
+    {
+      "id": "future",
+      "source": "docs/atlas-refined-source/future.png",
+      "sourceBytes": 3034363,
+      "variants": [
+        {
+          "file": "assets/images/atlas-refined/future.webp",
+          "width": 1586,
+          "height": 992,
+          "bytes": 2231682,
+          "sourcePixelsEqual": true
+        },
+        {
+          "file": "assets/images/atlas-refined/future-mobile.webp",
+          "width": 960,
+          "height": 601,
+          "bytes": 835254
+        },
+        {
+          "file": "assets/images/atlas-refined/future-thumb.webp",
+          "width": 320,
+          "height": 201,
+          "bytes": 107170
+        }
+      ]
+    }
+  ]
+}

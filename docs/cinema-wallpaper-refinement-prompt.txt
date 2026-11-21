@@ -1,0 +1,16 @@
+Use case: precise-object-edit.
+Image 1 is the edit target: the existing sunny lakeside study wallpaper.
+Redraw this SAME scene with noticeably finer, more accomplished 2D background-art craftsmanship. The user likes its content and sunlight but finds its large brush patches, smeared tiny forms and blurred enlarged detail insufficient. The improvement must come from coherent, finely resolved painted structure, not a sharpening filter, fake grain or enlarged pixels.
+
+KEEP the original composition and approximately 8:5 full-frame aspect ratio, perspective, spatial proportions, object positions and warm clear daytime palette. Preserve the window, chair and desk, closed notebook, floral tea cup, brass-and-green banker's lamp, fern, vase and flowers, sleeping cream-and-ginger cat with the same pose, white curtain, foreground foliage, lakeside village, lake and distant mountain layers. No new objects or rearrangements; no cropping. Keep the cup rim centered around normalized (0.478,0.646) and the small foreground lake around x=.245-.400,y=.403-.463 so existing subtle animation remains registered.
+
+Raise the level of painterly execution substantially:
+- Replace amorphous foreground leaf dabs with elegant identifiable leaf silhouettes, delicate stems and a few selective veins; retain varied natural clustering.
+- Resolve the window and desk with continuous fine oak grain, slender joinery edges, convincing small nicks and layered translucent sunlit color. Avoid repetitive stripes and excessive weathering.
+- Render the sleeping cat's fine fur direction, ear contours, whiskers, forepaws and subtle coat transitions cleanly while retaining the same peaceful natural anatomy.
+- Give the ceramic cup a clean elliptical rim and handle, restrained glaze reflections and the same painted floral motif; books need legible paper-layer edges, not new writing.
+- Refine the thin curtain's weave, sewn edge and translucent folds; articulate the fern's small leaflets without noisy oversharpening.
+- Middle-distance roofs and church architecture have coherent small edges; lake reflections are fine and continuous. Distant mountains stay naturally soft with atmospheric perspective.
+
+Art direction: a meticulous feature-animation background painting with rich but quiet surface detail, clean shape hierarchy and graceful brushwork. Still an illustration, NOT a photograph or CG render. More refined and articulate than the input, without dark contour outlines, bright halos, crunchy HDR, global high contrast, saturated grading, synthetic microtexture or bokeh blur. Preserve the original gentle sunlight and shadow shapes.
+Use the highest actual native image resolution available while keeping this composition. No required 4K label or post-generation upscaling. Return one complete wallpaper only, no UI, letters, watermark, border or comparison panels.

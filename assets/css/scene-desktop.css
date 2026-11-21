@@ -1,0 +1,212 @@
+---
+layout: null
+---
+{% comment %}
+Jekyll build entry point: include the independently maintained CSS sources in
+their original cascade order, then compress them with the existing Sass engine.
+Build with `bundle exec jekyll build`; serve _site, not this Liquid source.
+Source-level test fixtures can still load the component CSS files directly.
+{% endcomment %}
+{% capture scene_desktop_styles %}
+{% include_relative retro.css %}
+{% include_relative desktop-world.css %}
+{% include_relative scene-atlas.css %}
+/* Minimalist frosted-glass desktop surface system.
+   Surfaces: 20px panels, 12px controls, pill dock. Layers: scene 0, windows
+   3-59 (managed), header 60, dock 80, desktop menu 90, desktop lock 200. */
+:root {
+  color-scheme: light;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --ink: #232b31; --paper: #f9fafb; --cream: #f0f2f4; --sand: #e6eaed;
+  --line: #c8d0d5; --accent: #345c54; --accent-dark: #27483f;
+  --shell-surface: #f9fafb; --shell-secondary: #edf0f2; --shell-text: #232b31;
+  --shell-muted: #596770; --shell-border: #d5dce0; --shell-hover: #e4e9ec;
+  --shell-glass: rgb(248 250 251 / .9); --shell-shadow: 0 16px 54px rgb(24 42 50 / .18);
+  --shell-focus: #267064; --shell-selection: #e0ebe7;
+  --menubar-height: 56px; --taskbar-height: 0px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e7ecef; --paper: #20282d; --cream: #2a343a; --sand: #344049;
+  --line: #52616c; --accent: #b0d4c9; --accent-dark: #b0d4c9;
+  --shell-surface: #20282d; --shell-secondary: #29343a; --shell-text: #e7ecef;
+  --shell-muted: #a9b8c1; --shell-border: #3f4c55; --shell-hover: #34424a;
+  --shell-glass: rgb(31 40 46 / .93); --shell-shadow: 0 16px 60px rgb(10 19 24 / .4);
+  --shell-focus: #b0d4c9; --shell-selection: #344a45;
+}
+html, body { width: 100%; min-height: 100%; overflow: hidden; }
+body { background: var(--shell-surface); color: var(--shell-text); font: 14px/1.6 var(--sans); }
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+a { color: var(--accent-dark); }
+a:hover { color: var(--shell-text); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--shell-focus); outline-offset: 3px;
+}
+.computer { height: 100dvh; min-height: 100dvh; display: grid; grid-template-rows: var(--menubar-height) minmax(0, 1fr); border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+.desktop-menubar { min-height: var(--menubar-height); padding: 0 28px; border: 0; border-bottom: 1px solid var(--shell-border); background: var(--shell-surface); gap: 20px; position: relative; }
+.os-brand { color: var(--shell-text); font: 600 15px/1 var(--sans); letter-spacing: -.025em; gap: 17px; }
+
+.menubar-right { display: flex; align-items: center; gap: 24px; font: 12px/1.3 var(--sans); }
+.scene-icon-button, #world-language-toggle { height: 36px; min-width: 36px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 10px; background: transparent; color: var(--shell-text); font: 500 12px/1 var(--sans); box-shadow: none; padding: 8px; }
+.scene-icon-button svg { width: 19px; height: 19px; }
+.scene-icon-button:hover, #world-language-toggle:hover, .scene-icon-button[aria-expanded="true"] { background: var(--shell-hover); }
+.desktop { min-height: 0; height: 100%; padding: 0; overflow: hidden; background: #d7e1dc; }
+.scene-skip-link { position: fixed; top: -90px; left: 16px; z-index: 150; padding: 12px 18px; background: var(--shell-surface); color: var(--shell-text); border-radius: 12px; box-shadow: var(--shell-shadow); }
+.scene-skip-link:focus { top: 10px; }
+
+/* A single persistent launcher also indicates open and minimized apps. */
+.taskbar.scene-dock-wrap { position: fixed; z-index: 80; bottom: max(16px, env(safe-area-inset-bottom)); left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); border: 0; padding: 0; background: transparent; min-height: 0; }
+.scene-dock { display: flex; align-items: stretch; gap: 3px; padding: 8px; border: 1px solid rgb(255 255 255 / .48); border-radius: 22px; background: var(--shell-glass); box-shadow: 0 6px 28px rgb(23 45 50 / .2), inset 0 1px 0 rgb(255 255 255 / .18); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+.scene-dock::-webkit-scrollbar { display: none; }
+[data-theme="dark"] .scene-dock { border-color: rgb(199 220 230 / .2); }
+.scene-app { flex: 0 0 auto; min-width: 76px; min-height: 65px; padding: 8px 10px 10px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: transparent; color: var(--shell-muted); border-radius: 14px; scroll-snap-align: center; }
+.scene-app svg { width: 24px; height: 24px; flex: 0 0 auto; }
+.scene-app > span:not(.sr-only) { font: 500 10px/1.2 var(--sans); white-space: nowrap; text-shadow: none; }
+.scene-app:hover, .scene-app:focus-visible { background: var(--shell-hover); color: var(--shell-text); }
+.scene-app.is-active { background: var(--shell-selection); color: var(--shell-text); }
+.scene-app.is-open::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: currentColor; position: absolute; bottom: 4px; }
+.scene-app.is-minimized::after { background: transparent; border: 1px solid currentColor; }
+
+/* Small settings panel; unlike content windows, its blur is intentionally absent. */
+.start-menu.scene-settings { position: absolute; top: 46px; right: 0; bottom: auto; left: auto; width: 292px; padding: 20px; max-height: calc(100dvh - 82px); background: var(--shell-surface); border: 1px solid var(--shell-border); border-radius: 18px; box-shadow: var(--shell-shadow); color: var(--shell-text); overflow-y: auto; }
+.scene-settings h2 { font: 600 15px/1.4 var(--sans); margin: 0 0 22px; }
+.scene-theme-options { padding: 0; margin: 0 0 16px; border: 0; }
+.scene-theme-options legend { color: var(--shell-muted); font-size: 12px; margin-bottom: 10px; }
+.scene-theme-options > div { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; gap: 4px; background: var(--shell-secondary); border-radius: 12px; }
+.start-menu .scene-theme-options button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 3px; border-radius: 9px; color: var(--shell-muted); font: 12px/1.2 var(--sans); }
+.scene-theme-options svg { width: 19px; height: 19px; }
+.scene-theme-options button[aria-pressed="true"] { background: var(--shell-surface); color: var(--shell-text); box-shadow: 0 2px 5px rgb(30 45 55 / .1); }
+.start-menu .scene-setting-action { display: flex; align-items: center; min-height: 44px; gap: 11px; padding: 10px 8px; font: 12px/1.4 var(--sans); border-radius: 10px; color: var(--shell-text); }
+.scene-setting-action svg { width: 19px; height: 19px; flex: 0 0 auto; }
+.start-menu button:disabled { opacity: .48; cursor: default; }
+.start-menu button:disabled:hover { background: transparent; }
+.start-menu button:hover { background: var(--shell-hover); }
+
+/* Opaque, restrained panels keep long-form research readable. */
+.os-window { border: 1px solid var(--shell-border); border-radius: 20px; box-shadow: var(--shell-shadow); background: var(--shell-surface); color: var(--shell-text); max-width: min(920px, calc(100% - 48px)); max-height: calc(100% - 128px); }
+.os-window.is-active { border-color: var(--shell-border); box-shadow: 0 22px 75px rgb(18 39 48 / .27); }
+.window-titlebar, .is-active > .window-titlebar { min-height: 56px; flex: 0 0 auto; padding: 8px 12px 8px 22px; border: 0; border-bottom: 1px solid var(--shell-border); background: var(--shell-surface); color: var(--shell-text); }
+.window-titlebar h1, .window-titlebar h2 { font: 600 13px/1.4 var(--sans); letter-spacing: 0; gap: 9px; }
+.window-titlebar h1 > span, .window-titlebar h2 > span { font: inherit; }
+.window-titlebar h1 > span[aria-hidden], .window-titlebar h2 > span[aria-hidden] { display: none; }
+.window-titlebar h2 svg, .window-titlebar h1 svg { width: 19px; height: 19px; }
+.window-controls { gap: 4px; }
+.window-controls button { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 10px; color: var(--shell-muted); background: transparent; box-shadow: none; padding: 8px; }
+.window-controls button svg { width: 18px; height: 18px; }
+.window-controls button:hover { color: var(--shell-text); background: var(--shell-hover); }
+.window-controls button:active { box-shadow: none; transform: scale(.95); }
+/* Tool windows use compact chrome, leaving room for the working surface. */
+.cli-window { border-radius: 14px; }
+.cli-window > .window-titlebar { min-height: 48px; padding: 6px 10px 6px 20px; }
+.window-toolbar { min-height: 35px; flex-shrink: 0; padding: 7px 24px; background: var(--shell-secondary); border: 0; color: var(--shell-muted); font: 11px/1.5 var(--sans); }
+.path-label { color: var(--shell-muted); font: 11px/1.5 var(--sans); }
+.toolbar-meta { font-size: 11px; letter-spacing: 0; }
+.window-content { padding: 28px 30px; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--shell-border) transparent; }
+.window-status { min-height: 30px; flex-shrink: 0; background: var(--shell-secondary); border: 0; color: var(--shell-muted); font: 10px/1.5 var(--sans); padding: 8px 22px; }
+.window-status > span:last-child { font-size: inherit; }
+.welcome-window .window-status, #window-personal .window-status, #window-research .window-status { display: none; }
+.welcome-description { font-size: 14px; line-height: 1.85; margin: 24px 0; max-width: none; }
+.os-button { min-height: 39px; padding: 9px 15px; border: 1px solid var(--shell-border); border-radius: 11px; box-shadow: none; font: 500 12px/1.4 var(--sans); color: var(--shell-text); background: var(--shell-secondary); gap: 10px; }
+.os-button:hover { color: var(--shell-text); background: var(--shell-hover); box-shadow: none; transform: none; }
+.os-button:active { transform: scale(.98); box-shadow: none; }
+.os-button.primary { color: #f6faf8; background: #345c54; border-color: #345c54; box-shadow: none; }
+.os-button.primary:hover { background: #274b42; }
+[data-theme="dark"] .os-button.primary { color: #1a342c; background: #b0d4c9; border-color: #b0d4c9; }
+[data-theme="dark"] .os-button.primary:hover { background: #c4e1d8; }
+.welcome-note { margin-top: 24px; padding: 0; gap: 11px; background: none; border: 0; border-radius: 0; color: var(--shell-muted); }
+.welcome-note svg { width: 18px; height: 18px; flex: 0 0 auto; margin-top: 2px; }
+.welcome-note p { font-size: 12px; line-height: 1.7; }
+.folder-intro h3 { font: 600 25px/1.25 var(--sans); letter-spacing: -.7px; }
+.folder-intro p { font-size: 13px; line-height: 1.7; color: var(--shell-muted); margin-top: 8px; }
+.paper-file { padding: 24px 0; gap: 16px; border-top: 1px solid var(--shell-border); }
+.paper-file > svg { width: 23px; height: 27px; margin-top: 3px; color: var(--shell-muted); }
+.file-meta { font: 500 11px/1.5 var(--sans); color: var(--accent-dark); }
+.paper-file h4 { font-size: 15px; line-height: 1.6; color: var(--shell-text); margin: 6px 0; }
+.paper-file p { font-size: 12px; line-height: 1.7; color: var(--shell-muted); }
+.file-links { gap: 15px; margin-top: 11px; }
+.file-links a { font: 500 12px/1.5 var(--sans); border-color: var(--shell-border); }
+.personal-files { gap: 8px; }
+.personal-files > a { border: 0; border-radius: 12px; background: var(--shell-secondary); padding: 14px; color: var(--shell-text); }
+.personal-files > a:hover { background: var(--shell-hover); }
+.personal-files svg { width: 22px; height: 22px; }
+.personal-files span { font-size: 13px; font-weight: 500; }
+.personal-files small { font: 11px/1.8 var(--sans); color: var(--shell-muted); }
+.personal-files b { color: var(--shell-muted); }
+
+.no-script { background: var(--shell-surface); border: 1px solid var(--shell-border); border-radius: 16px; color: var(--shell-text); z-index: 90; bottom: 116px; }
+
+.world-text-button { color: var(--accent-dark); font-family: var(--sans); }
+
+@media (max-width: 760px) {
+  .desktop-menubar { padding: 0 14px; gap: 10px; position: relative; }
+  .os-brand { font-size: 14px; gap: 0; }
+  
+  .menubar-right { gap: 15px; font-size: 11px; }
+  .menubar-right .start-control { margin-left: -5px; }
+  .scene-icon-button, #world-language-toggle { min-height: 44px; min-width: 34px; }
+  .computer { display: grid; padding-bottom: 0; height: 100dvh; min-height: 100dvh; }
+  .desktop { min-height: 0; overflow: hidden; padding: 0; }
+  .taskbar.scene-dock-wrap { left: 8px; right: 8px; width: auto; max-width: none; transform: none; bottom: max(8px, env(safe-area-inset-bottom)); padding: 0; border-radius: 0; }
+  .scene-dock { width: 100%; padding: 6px; border-radius: 20px; gap: 2px; }
+  .scene-app { min-width: 77px; min-height: 67px; padding: 9px 10px 12px; }
+  .scene-app > span:not(.sr-only) { font-size: 10px; }
+  .scene-app svg { width: 23px; height: 23px; }
+  .os-window, .os-window.is-active { position: fixed !important; left: 8px !important; right: 8px; top: var(--shell-panel-top, 64px) !important; bottom: var(--shell-panel-bottom, max(99px, calc(env(safe-area-inset-bottom) + 91px))); width: auto !important; max-width: none; max-height: none !important; margin: 0; transform: none !important; border-radius: 18px; box-shadow: var(--shell-shadow); }
+  .window-titlebar, .is-active > .window-titlebar { min-height: 53px; padding: 6px 7px 6px 17px; touch-action: auto; }
+  .window-titlebar h1, .window-titlebar h2 { font-size: 12px; }
+  .window-controls button { min-width: 39px; min-height: 39px; padding: 10px; }
+  .window-toolbar { padding: 7px 17px; gap: 10px; }
+  .window-content { overflow: auto; padding: 22px 19px; }
+  .window-status { padding: 8px 16px; gap: 8px; font-size: 9px; }
+  .welcome-description { font-size: 13px; }
+  .welcome-shortcuts { gap: 8px; }
+  .welcome-shortcuts .os-button { font-size: 11px; min-height: 42px; padding: 10px 12px; }
+  .folder-intro h3 { font-size: 23px; }
+  .paper-file { gap: 12px; }
+  .paper-file > svg { width: 20px; height: 24px; }
+  .paper-file h4 { font-size: 14px; }
+  .paper-file p { font-size: 11px; }
+  .paper-file .file-meta { font-size: 10px; }
+  .scene-settings.start-menu { right: 0; width: min(292px, calc(100vw - 28px)); top: 49px; }
+
+  .no-script { position: absolute; bottom: 108px; left: 12px; right: 12px; }
+}
+@media (max-width: 360px) {
+  .desktop-menubar { padding: 0 10px; }
+  .menubar-right { gap: 9px; }
+  .window-content { padding: 20px 16px; }
+  .welcome-shortcuts { flex-direction: column; }
+  .toolbar-meta { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene-app { transition: transform .2s ease, background .2s ease; }
+  .scene-app:hover { transform: translateY(-3px); }
+  .scene-app:active { transform: translateY(0) scale(.96); }
+  .os-window.is-opening { animation: scene-panel-enter .24s cubic-bezier(.2,.7,.3,1); }
+  @keyframes scene-panel-enter { from { opacity: 0; transform: translateY(9px) scale(.987); } to { opacity: 1; transform: none; } }
+}
+:root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+:root[data-motion="reduced"] .scene-app:hover { transform: none; }
+@media (prefers-reduced-transparency: reduce) {
+  .scene-dock { background: var(--shell-surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@supports not (backdrop-filter: blur(1px)) { .scene-dock { background: var(--shell-surface); } }
+@media (max-width: 760px), (max-height: 800px) {
+  .scene-gallery-heading { margin: 0 0 14px; }
+}
+@media (min-width: 761px) and (min-height: 501px) and (max-height: 800px) {
+  .scene-gallery { gap: 14px 12px; }
+  .scene-thumbnail { aspect-ratio: 1.95; }
+}
+@media (max-height: 480px) {
+  .os-window > .window-toolbar, .os-window > .window-status { display: none; }
+}
+{% include_relative desktop-lock.css %}
+{% include_relative terminal.css %}
+{% include_relative pixi-study.css %}
+{% include_relative macos-shell.css %}
+{% include_relative macos-apps.css %}
+{% endcapture %}
+{{ scene_desktop_styles | scssify }}

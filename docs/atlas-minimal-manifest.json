@@ -1,0 +1,150 @@
+{
+  "date": "2026-10-08",
+  "mode": "built-in image_gen",
+  "useCase": "two new watercolor landscapes; approved bridge retained; snow/star precise-object corrections",
+  "promptSet": "docs/atlas-watercolor-prompts.json",
+  "initialPromptHistory": "docs/atlas-minimal-prompts.json",
+  "nativeRedraw": true,
+  "upscaling": false,
+  "encoding": "cwebp -lossless -m 6; mobile and thumb intentionally downscaled",
+  "selectedOutputs": {
+    "republic": "exec-394506af-e2fc-4abe-994b-55c3c5904962.png",
+    "tang": "exec-1640cc76-64fe-45dd-a2db-bb479b3784ca.png",
+    "mingqing": "exec-410002e6-b71d-4d39-9cb0-bdfcde1d18cd.png",
+    "ice": "exec-237d0dc4-c16b-4b46-9a41-9eaff94aa7d6.png",
+    "chaos": "exec-5ef8d77d-496d-4f4b-8f89-083e5175b21e.png"
+  },
+  "assets": [
+    {
+      "id": "republic",
+      "source": "docs/atlas-minimal-source/republic.png",
+      "sourceBytes": 3523956,
+      "variants": [
+        {
+          "file": "assets/images/atlas-minimal/republic.webp",
+          "width": 1586,
+          "height": 992,
+          "bytes": 2450608,
+          "sourcePixelsEqual": true
+        },
+        {
+          "file": "assets/images/atlas-minimal/republic-mobile.webp",
+          "width": 960,
+          "height": 601,
+          "bytes": 911152
+        },
+        {
+          "file": "assets/images/atlas-minimal/republic-thumb.webp",
+          "width": 320,
+          "height": 201,
+          "bytes": 117708
+        }
+      ]
+    },
+    {
+      "id": "tang",
+      "source": "docs/atlas-minimal-source/tang.png",
+      "sourceBytes": 2422037,
+      "variants": [
+        {
+          "file": "assets/images/atlas-minimal/tang.webp",
+          "width": 1586,
+          "height": 992,
+          "bytes": 1573008,
+          "sourcePixelsEqual": true
+        },
+        {
+          "file": "assets/images/atlas-minimal/tang-mobile.webp",
+          "width": 960,
+          "height": 601,
+          "bytes": 530220
+        },
+        {
+          "file": "assets/images/atlas-minimal/tang-thumb.webp",
+          "width": 320,
+          "height": 201,
+          "bytes": 58084
+        }
+      ]
+    },
+    {
+      "id": "mingqing",
+      "source": "docs/atlas-minimal-source/mingqing.png",
+      "sourceBytes": 2452010,
+      "variants": [
+        {
+          "file": "assets/images/atlas-minimal/mingqing.webp",
+          "width": 1584,
+          "height": 993,
+          "bytes": 1827970,
+          "sourcePixelsEqual": true
+        },
+        {
+          "file": "assets/images/atlas-minimal/mingqing-mobile.webp",
+          "width": 960,
+          "height": 602,
+          "bytes": 665858
+        },
+        {
+          "file": "assets/images/atlas-minimal/mingqing-thumb.webp",
+          "width": 320,
+          "height": 201,
+          "bytes": 86406
+        }
+      ]
+    },
+    {
+      "id": "ice",
+      "source": "docs/atlas-minimal-source/ice.png",
+      "sourceBytes": 1766871,
+      "variants": [
+        {
+          "file": "assets/images/atlas-minimal/ice.webp",
+          "width": 1585,
+          "height": 992,
+          "bytes": 1258890,
+          "sourcePixelsEqual": true
+        },
+        {
+          "file": "assets/images/atlas-minimal/ice-mobile.webp",
+          "width": 960,
+          "height": 601,
+          "bytes": 465986
+        },
+        {
+          "file": "assets/images/atlas-minimal/ice-thumb.webp",
+          "width": 320,
+          "height": 201,
+          "bytes": 54046
+        }
+      ]
+    },
+    {
+      "id": "chaos",
+      "source": "docs/atlas-minimal-source/chaos.png",
+      "sourceBytes": 1446234,
+      "variants": [
+        {
+          "file": "assets/images/atlas-minimal/chaos.webp",
+          "width": 1586,
+          "height": 992,
+          "bytes": 841526,
+          "sourcePixelsEqual": true
+        },
+        {
+          "file": "assets/images/atlas-minimal/chaos-mobile.webp",
+          "width": 960,
+          "height": 601,
+          "bytes": 361530
+        },
+        {
+          "file": "assets/images/atlas-minimal/chaos-thumb.webp",
+          "width": 320,
+          "height": 201,
+          "bytes": 42240
+        }
+      ]
+    }
+  ],
+  "acceptedBridgeSourceSHA256": "559ab856a3097324c8865f8c987317205f59f35af3c270a9102c618aaa74a910"
+}

@@ -1,0 +1,7 @@
+/* The native atlas image is retained underneath as the immediate fallback. */
+#world-scene .pixi-study-canvas { position:absolute; inset:0; display:block; width:100%; height:100%; z-index:2; pointer-events:none; }
+#world-scene .pixi-study-canvas[hidden] { display:none; }
+#world-scene[data-pixi-managed="present"] .scene-ambience { display:none; }
+:root[data-desktop-locked="true"] .pixi-study-canvas,
+:root[data-motion="reduced"] .pixi-study-canvas { display:none!important; }
+@media(prefers-reduced-motion:reduce) { #world-scene .pixi-study-canvas { display:none!important; } }

@@ -1,0 +1,44 @@
+<div class="academic-experience-group" id="experience-{{ include.group.title | slugify }}">
+  {%- if include.group.title -%}
+    <div class="academic-subsection__header">
+      <h3>{{ include.group.title }}</h3>
+    </div>
+  {%- endif -%}
+  <ol class="academic-experience">
+    {%- for item in include.group.items -%}
+      {%- capture experience_summary -%}
+        {%- if item.summary -%}<div class="academic-experience__summary">{{ item.summary | markdownify }}</div>{%- endif -%}
+      {%- endcapture -%}
+      <li class="academic-experience__item">
+        <div class="academic-experience__card">
+          {%- if item.logo -%}
+            <div class="academic-experience__logo">
+              <img src="{{ item.logo | relative_url }}" alt="{{ item.org | default: item.title }} logo" loading="lazy" decoding="async">
+            </div>
+          {%- endif -%}
+          <div class="academic-experience__body">
+            <div class="academic-experience__top">
+              <div class="academic-experience__headline">
+                <h4>{{ item.title }}</h4>
+                {%- if item.org -%}<p class="academic-experience__org">{{ item.org | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>{%- endif -%}
+                {%- if item.links.size > 0 -%}{{ experience_summary }}{%- endif -%}
+              </div>
+              <div class="academic-experience__when">
+                <time>{{ item.period }}</time>
+                {%- if item.location -%}<span class="academic-experience__location">{{ item.location }}</span>{%- endif -%}
+                {%- if item.links.size > 0 -%}
+                  <div class="academic-experience__links">
+                    {%- for link in item.links -%}
+                      <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.label }}<span aria-hidden="true">↗</span></a>
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+              </div>
+            </div>
+            {%- unless item.links.size > 0 -%}{{ experience_summary }}{%- endunless -%}
+          </div>
+        </div>
+      </li>
+    {%- endfor -%}
+  </ol>
+</div>

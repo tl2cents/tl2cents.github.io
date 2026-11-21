@@ -1,0 +1,104 @@
+/* Scene Atlas uses native CSS. The restrained materials are a web treatment,
+   not an implementation of Apple's native design system. Layers: art 0,
+   ambience 1; accessible controls remain outside the artwork canvas. */
+:root { --scene-accent: #b88267; }
+.world-window {
+  --atlas-ink: var(--shell-text, #242b2e);
+  --atlas-muted: var(--shell-muted, #59646a);
+  --atlas-surface: var(--shell-surface, #f9faf9);
+  --atlas-soft: var(--shell-secondary, #edf0ee);
+  --atlas-border: var(--shell-border, #d4dbd7);
+  color: var(--atlas-ink);
+}
+:root[data-theme="dark"] .world-window {
+  --atlas-ink: var(--shell-text, #edf2ef);
+  --atlas-muted: var(--shell-muted, #b3c1bc);
+  --atlas-surface: var(--shell-surface, #202a29);
+  --atlas-soft: var(--shell-secondary, #2c3734);
+  --atlas-border: var(--shell-border, #495851);
+}
+#world-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+  background: none;
+  transition: none;
+}
+.scene-art, .scene-ambience, .scene-art-fallback { position: absolute; inset: 0; }
+.scene-art { z-index: 0; overflow: hidden; }
+.scene-art-image { display: block; width: 100%; height: 100%; object-fit: cover; }
+.scene-art-image { position: absolute; inset: 0; transform: scale(var(--scene-art-scale, 1)); transform-origin: 50% 100%; }
+.scene-art-fallback { background: center / cover no-repeat; }
+.scene-ambience { z-index: 1; overflow: hidden; opacity: .72; transition: opacity .4s ease; }
+.scene-ambience i {
+  position: absolute;
+  left: var(--fx-x);
+  top: var(--fx-y);
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff5d5;
+  opacity: .5;
+  animation-duration: var(--fx-duration);
+  animation-delay: var(--fx-delay);
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+.scene-ambience[data-kind="pollen"] i { width: 3px; height: 5px; background: #fff7d8; animation-name: atlas-pollen; }
+.scene-ambience[data-kind="breeze"] i { width: 32px; height: 1px; background: #f7ffff; animation-name: atlas-breeze; }
+#world-scene[data-ambient="paused"] .scene-ambience i { animation-play-state: paused; }
+@keyframes atlas-pollen { 0%,100% { opacity: .1; transform: translate3d(0, 12px, 0) rotate(0); } 50% { opacity: .7; transform: translate3d(var(--fx-drift), -18px, 0) rotate(35deg); } }
+@keyframes atlas-breeze { 0%,100% { opacity: 0; transform: translate3d(-30px, 5px, 0) scaleX(.5); } 50% { opacity: .5; transform: translate3d(40px, -12px, 0) scaleX(1); } }
+
+.world-window .window-titlebar h2 > svg { width: 19px; height: 19px; }
+.world-window .scene-toolbar { justify-content: flex-start; gap: 9px; color: var(--atlas-muted); }
+.world-window .scene-toolbar #world-era-status { color: var(--atlas-ink); }
+.world-window .wallpaper-content { padding: 24px; background: var(--atlas-surface); color: var(--atlas-ink); }
+.scene-loading-note { display: flex; align-items: center; gap: 10px; min-height: 19px; margin-top: 7px; font-size: 11px; line-height: 1.6; color: var(--atlas-muted); }
+.scene-loading-note:has(#scene-load-status:empty) { min-height: 0; margin-top: 0; }
+.scene-gallery-heading { margin: 26px 0 14px; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--atlas-ink); }
+.scene-gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 14px; margin: 0; }
+.scene-destination { display: block; min-width: 0; padding: 0; border: 0; border-radius: 10px; box-shadow: none; background: transparent; color: var(--atlas-ink); text-align: left; cursor: pointer; font-family: inherit; }
+.scene-thumbnail { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; background: var(--atlas-soft); overflow: hidden; outline: 2px solid transparent; outline-offset: 3px; transition: outline-color .16s ease; }
+.scene-thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 52%; transition: transform .25s ease; }
+.scene-thumbnail img:not([src]), .scene-thumbnail img[hidden] { visibility: hidden; }
+.scene-destination b { display: block; margin-top: 9px; font-size: 12px; line-height: 1.35; font-weight: 600; color: var(--atlas-ink); }
+.scene-destination.is-selected .scene-thumbnail { outline-color: var(--scene-accent); }
+:root[data-theme="dark"] .scene-destination.is-selected .scene-thumbnail { outline-color: #b9d1c5; }
+.scene-destination:hover .scene-thumbnail img { transform: scale(1.035); }
+.scene-destination:active .scene-thumbnail img { transform: scale(.99); }
+.scene-destination:focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 6px; }
+.world-window .world-text-button { min-height: 36px; border: 0; padding: 7px 0; background: transparent; font: 500 12px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--atlas-ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--atlas-border); }
+.world-window .world-text-button:hover { text-decoration-color: currentColor; }
+.world-window button:focus-visible, .world-window input:focus-visible, .world-window summary:focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 4px; }
+
+@media (max-width: 760px) {
+  .world-window .wallpaper-content { padding: 18px; }
+  .scene-gallery-heading { margin-top: 22px; }
+  .scene-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 19px 14px; }
+  .scene-thumbnail { aspect-ratio: 1.65 / 1; }
+  .scene-destination b { font-size: 12px; }
+}
+/* Use wider thumbnails in a short landscape window. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .scene-gallery-heading { margin: 0 0 10px; }
+  .scene-gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px 12px; }
+  .scene-thumbnail { aspect-ratio: 2.2 / 1; }
+  .scene-destination b { margin-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-ambience i { animation: none !important; }
+  .scene-ambience, .scene-thumbnail, .scene-thumbnail img { transition: none !important; }
+  .scene-destination:hover .scene-thumbnail img { transform: none; }
+}
+:root[data-motion="reduced"] .scene-ambience i { animation: none !important; }
+:root[data-motion="reduced"] .scene-ambience,
+:root[data-motion="reduced"] .scene-thumbnail,
+:root[data-motion="reduced"] .scene-thumbnail img { transition: none !important; }
+:root[data-motion="reduced"] .scene-destination:hover .scene-thumbnail img { transform: none; }
+@media (prefers-reduced-transparency: reduce) {
+  .world-window .wallpaper-content { background: var(--atlas-surface); }
+}

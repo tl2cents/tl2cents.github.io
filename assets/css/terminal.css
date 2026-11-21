@@ -1,0 +1,273 @@
+/* Frosted Aura glass terminal frame + top-right zsh dropdown & switchable theme surfaces. */
+.cli-window {
+  --cli-scheme: light;
+  --cli-background: #f6f8fc;
+  --cli-menu-bg: rgba(248, 250, 255, 0.94);
+  --cli-menu-border: rgba(28, 32, 48, 0.12);
+  --cli-menu-text: #1c2030;
+  --cli-menu-muted: #647087;
+  --cli-menu-hover: rgba(0, 122, 255, 0.10);
+  --cli-gutter-x: 20px;
+  --cli-gutter-y: 16px;
+  --cli-error: #e03131;
+}
+
+:root[data-theme="dark"] .cli-window {
+  --cli-scheme: dark;
+  --cli-background: #131620;
+  --cli-menu-bg: rgba(26, 30, 42, 0.95);
+  --cli-menu-border: rgba(255, 255, 255, 0.13);
+  --cli-menu-text: #eef2fa;
+  --cli-menu-muted: #94a0b8;
+  --cli-menu-hover: rgba(10, 132, 255, 0.22);
+  --cli-error: #ff6961;
+}
+
+.cli-window[data-cli-theme="robbyrussell"] { --cli-background: #191c24; }
+.cli-window[data-cli-theme="agnoster"] { --cli-background: #0f1923; }
+.cli-window[data-cli-theme="ys"] { --cli-background: #1a1b26; }
+.cli-window[data-cli-theme="pure"] { --cli-background: #191724; }
+.cli-window[data-cli-theme="cloud"] { --cli-background: #1e2430; }
+
+.cli-window > .window-titlebar,
+.cli-window.is-active > .window-titlebar {
+  position: relative;
+  z-index: 8;
+  grid-template-columns: 152px minmax(0, 1fr) 152px;
+}
+
+.cli-shell-dropdown {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.cli-shell-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px 0 8px;
+  border-radius: 999px;
+  background: rgba(0, 122, 255, 0.10);
+  border: 0.5px solid rgba(0, 122, 255, 0.22);
+  color: var(--shell-muted, #596770);
+  font: 500 10.5px/1 var(--mono, ui-monospace, monospace);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cli-shell-badge:hover,
+.cli-shell-dropdown.is-open .cli-shell-badge {
+  background: rgba(0, 122, 255, 0.16);
+  border-color: rgba(0, 122, 255, 0.36);
+}
+
+.cli-shell-badge:focus-visible {
+  outline: 2px solid var(--shell-focus, #007aff);
+  outline-offset: 1px;
+}
+
+.cli-shell-badge strong {
+  color: var(--accent, #007aff);
+  font-weight: 600;
+}
+
+.cli-shell-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #28cd41;
+  box-shadow: 0 0 6px rgba(40, 205, 65, 0.65);
+  flex: none;
+}
+
+.cli-shell-caret {
+  width: 11px !important;
+  height: 11px !important;
+  margin-left: 1px;
+  color: var(--shell-muted, #596770);
+  transition: transform 0.16s ease;
+  flex: none;
+}
+
+.cli-shell-dropdown.is-open .cli-shell-caret {
+  transform: rotate(180deg);
+}
+
+.cli-shell-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 184px;
+  padding: 5px;
+  border-radius: 11px;
+  border: 0.5px solid var(--cli-menu-border);
+  background: var(--cli-menu-bg);
+  box-shadow: 0 14px 36px rgba(10, 15, 28, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 20;
+}
+
+.cli-shell-menu[hidden] {
+  display: none !important;
+}
+
+.cli-shell-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--cli-menu-text);
+  font: 500 11.5px/1 var(--mono, ui-monospace, monospace);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.cli-shell-option:hover,
+.cli-shell-option:focus-visible {
+  background: var(--cli-menu-hover);
+  outline: none;
+}
+
+.cli-shell-option[aria-checked="true"] {
+  background: var(--cli-menu-hover);
+  color: var(--accent, #007aff);
+  font-weight: 600;
+}
+
+.cli-option-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18);
+}
+
+.cli-option-swatch[data-swatch="aura"] { background: linear-gradient(135deg, #007aff, #64d2ff); }
+.cli-option-swatch[data-swatch="robbyrussell"] { background: #5af78e; }
+.cli-option-swatch[data-swatch="agnoster"] { background: #2aa198; }
+.cli-option-swatch[data-swatch="ys"] { background: #7aa2f7; }
+.cli-option-swatch[data-swatch="pure"] { background: #c4a7e7; }
+.cli-option-swatch[data-swatch="cloud"] { background: #88c0d0; }
+
+.cli-option-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cli-option-hint {
+  flex: none;
+  font-size: 10.5px;
+  color: var(--cli-menu-muted);
+  opacity: 0.85;
+}
+
+.cli-window .cli-frame {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: min(468px, 62dvh);
+  padding: var(--cli-gutter-y) var(--cli-gutter-x);
+  overflow: hidden;
+  background: var(--cli-background);
+}
+
+.cli-terminal {
+  --cli-scheme: inherit;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  color: var(--shell-text, #1c2030);
+  background: var(--cli-background);
+  font: 14px/1.35 var(--mono, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Songti SC", monospace);
+}
+
+/* Size the xterm root to fill its desktop window. */
+.cli-terminal .xterm {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  color: inherit;
+  background: var(--cli-background);
+  font: inherit;
+}
+
+/* The viewport can extend below the last whole grid row. Its vendor default
+   is black, so all unpainted grid/filler space must share the window surface. */
+.cli-terminal .xterm-viewport,.cli-terminal .xterm-screen {
+  background: var(--cli-background);
+}
+
+.cli-terminal .xterm-viewport {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(128, 138, 158, 0.35) var(--cli-background);
+}
+
+.cli-terminal .xterm-helper-textarea { font-size: 16px; }
+
+.cli-terminal .composition-view {
+  color: var(--shell-text, #1c2030);
+  background: var(--shell-secondary, #edf0f2);
+  font: 14px/1.35 var(--mono, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Songti SC", monospace);
+}
+
+.cli-status {
+  position: absolute;
+  inset: auto var(--cli-gutter-x) 8px;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 8px;
+  color: var(--cli-menu-muted, #596770);
+  background: var(--cli-menu-bg);
+  font: 12px/1.5 var(--sans, system-ui);
+}
+
+.cli-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 760px) {
+  .cli-window { --cli-gutter-x: 14px; --cli-gutter-y: 14px; }
+  .cli-window > .window-titlebar,
+  .cli-window.is-active > .window-titlebar {
+    grid-template-columns: 78px minmax(0, 1fr) auto;
+  }
+  .cli-window .cli-frame { height: auto; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .cli-window { --cli-gutter-x: 16px; --cli-gutter-y: 12px; }
+  .cli-window .cli-frame { height: min(280px, 52dvh); }
+}

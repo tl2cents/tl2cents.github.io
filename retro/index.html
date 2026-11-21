@@ -1,0 +1,269 @@
+---
+layout: null
+title: Tang OS · Interactive Desktop Studio
+permalink: /retro/
+---
+{% assign asset_version = site.time | date: '%s' %}
+<!DOCTYPE html>
+<html lang="en" data-computer-view="overview" data-studio-ready="false" data-studio-loading="true" data-lid-open="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eae8e3">
+  <meta name="description" content="Lili Tang's minimalist desktop running on an interactive 3D studio laptop.">
+  <title>{{ page.title }}</title>
+  <script>
+    (() => {
+      let preference = 'system', lang = 'en';
+      try {
+        preference = localStorage.getItem('tang-scene-theme') || 'system';
+        if (localStorage.getItem('tang-os-world-language') === 'zh') lang = 'zh';
+      } catch (_) {}
+      document.documentElement.lang = lang;
+      document.documentElement.dataset.theme = preference === 'dark' || (preference !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      // Phones skip the WebGL studio: the desktop lives on a playful 2.5D "phone on the desk" scene instead.
+      if (matchMedia('(max-width: 760px)').matches) document.documentElement.dataset.phoneDesk = 'true';
+    })();
+  </script>
+  <link rel="icon" href="{{ '/assets/images/retro-icon.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ '/assets/css/macbook-air.css' | relative_url }}?v={{ asset_version }}">
+  <script id="studio-config-data" type="application/json">{{ site.data.config.bookcase | jsonify }}</script>
+  <script src="{{ '/assets/js/macbook-air.js' | relative_url }}?v={{ asset_version }}" defer></script>
+  <script type="module">
+    // Lazy-load the WebGL studio only on wide screens (phones get the lightweight phone-on-desk scene)
+    const bundleUrl = '{{ "/assets/js/macbook-studio.bundle.mjs" | relative_url }}?v={{ asset_version }}';
+    const compact = matchMedia('(max-width: 760px)');
+    let requested = false;
+    const load = () => {
+      if (requested) return;
+      requested = true;
+      import(bundleUrl)
+        .then(({ createMacbookStudioRenderer }) => window.TangMacbookStudioController?.mount3D(createMacbookStudioRenderer))
+        .catch(() => {
+          requested = false;
+          window.TangMacbookStudioController?.notify3DFailed?.();
+        });
+    };
+    if (!compact.matches) load();
+    else compact.addEventListener('change', event => { if (!event.matches) load(); });
+  </script>
+</head>
+<body>
+  <main class="air-studio" id="air-studio" aria-label="Lili Tang's interactive desktop studio">
+    <!-- Initial Studio Entrance Loading Curtain -->
+    <div class="studio-loader" id="studio-loader" role="status" aria-live="polite">
+      <div class="studio-loader-inner">
+        <div class="studio-loader-emblem" aria-hidden="true">
+          <svg viewBox="0 0 120 96" fill="none">
+            <circle class="loader-halo-ring" cx="60" cy="46" r="39" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 5" />
+            <circle class="loader-orbit-arc" cx="60" cy="46" r="39" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="46 210" />
+            <ellipse class="loader-laptop-shadow" cx="60" cy="69.5" rx="34" ry="4" fill="currentColor" />
+            <rect class="loader-laptop-lid" x="33" y="23" width="54" height="35" rx="3.5" stroke="currentColor" stroke-width="1.6" />
+            <rect class="loader-laptop-screen" x="36.2" y="26.2" width="47.6" height="28.6" rx="1.8" fill="currentColor" />
+            <g class="loader-cat-mark" transform="translate(51.6, 32.1) scale(0.7)">
+              <path d="M1.7 22.3c5.7-5.7 11.3-5.7 17 0 3.3-3.3 3.5-5.3.8-6 2.7.7 3.5-1.1 2.3-5.6s-3.3-5.2-6.3-2.1c3-3 2.3-5.2-2.1-6.3S7 1.8 7.7 4.6C7 1.8 5 2.1 1.7 5.3c5.6 5.7 5.6 11.4 0 17z" fill="currentColor" />
+            </g>
+            <path class="loader-laptop-base" d="M26 59.5h68l-5.2 5.2H31.2L26 59.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <p class="studio-loader-title">Tang Studio</p>
+        <div class="studio-loader-track" aria-hidden="true">
+          <span class="studio-loader-bar" id="studio-loader-bar"></span>
+        </div>
+        <p class="studio-loader-caption" id="studio-loader-caption">
+          <span class="loader-en">Opening studio…</span>
+          <span class="loader-zh">正在打开书房…</span>
+        </p>
+      </div>
+    </div>
+    <!-- Phone-on-the-desk scene (mobile only): warm oak desk top-down with a few playful props -->
+    <div class="phone-desk" id="phone-desk" aria-hidden="true">
+      <div class="desk-wood"></div>
+      <div class="desk-lamp-pool"></div>
+      <div class="desk-phone-glow"></div>
+
+      <div class="desk-prop desk-mug" data-desk-prop="mug">
+        <span class="mug-saucer"></span>
+        <span class="mug-handle"></span>
+        <span class="mug-cup"><span class="mug-tea"></span></span>
+        <span class="mug-steam"><i></i><i></i><i></i></span>
+      </div>
+
+      <svg class="desk-prop desk-glasses" viewBox="0 0 120 52" data-desk-prop="glasses">
+        <path d="M6 20 Q2 18 1 12" fill="none" stroke="#3a2c22" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M114 20 Q118 18 119 12" fill="none" stroke="#3a2c22" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="30" cy="27" r="20" fill="rgba(220,236,255,.18)" stroke="#3a2c22" stroke-width="3"/>
+        <circle cx="90" cy="27" r="20" fill="rgba(220,236,255,.18)" stroke="#3a2c22" stroke-width="3"/>
+        <path d="M50 24 Q60 17 70 24" fill="none" stroke="#3a2c22" stroke-width="3" stroke-linecap="round"/>
+        <path d="M18 18 Q24 12 33 13" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M78 18 Q84 12 93 13" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="desk-prop desk-notebook" data-desk-prop="notebook">
+        <div class="notebook-page">
+          <p class="notebook-title">Tanglee · 札记</p>
+          <p class="notebook-line">x₁ ⊕ x₂ ⊕ … ⊕ x<sub>k</sub> = 0</p>
+          <p class="notebook-line notebook-strike">sleep early</p>
+          <p class="notebook-line">read 素履之往 ✓</p>
+          <svg class="notebook-cat" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.7 22.3c5.7-5.7 11.3-5.7 17 0 3.3-3.3 3.5-5.3.8-6 2.7.7 3.5-1.1 2.3-5.6s-3.3-5.2-6.3-2.1c3-3 2.3-5.2-2.1-6.3S7 1.8 7.7 4.6C7 1.8 5 2.1 1.7 5.3c5.6 5.7 5.6 11.4 0 17z" fill="none" stroke="#c0623c" stroke-width="1.1"/></svg>
+        </div>
+        <span class="desk-pencil"><i></i></span>
+      </div>
+
+      <button type="button" class="desk-prop desk-cube" id="desk-cube" tabindex="-1" data-desk-prop="cube">
+        <span class="mini-cube">
+          <span class="mini-face f-top"></span>
+          <span class="mini-face f-front"></span>
+          <span class="mini-face f-right"></span>
+        </span>
+      </button>
+    </div>
+
+    <!-- Phone body (bezel + shadow) sits under the live desktop iframe; overlay adds glass, camera & pickup target -->
+    <div class="phone-device phone-geom" id="phone-device" aria-hidden="true">
+      <span class="phone-side-btn phone-btn-power"></span>
+      <span class="phone-side-btn phone-btn-vol"></span>
+    </div>
+    <!-- Layer 1 (z-index: 1): Live 1440×900 Tang OS iframe projected directly inside #css3d-camera.
+         Never reparented across Desk / Screen / Orbit / Full Screen transitions. -->
+    <div class="css3d-layer" id="css3d-layer">
+      <div class="css3d-view" id="css3d-view">
+        <div class="css3d-camera" id="css3d-camera">
+          <div class="air-screen" id="air-screen">
+            <iframe id="desktop-frame" src="{{ '/retro/desktop/' | relative_url }}" title="Tang OS desktop" tabindex="-1" inert allow="fullscreen"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phone-overlay phone-geom" id="phone-overlay">
+      <span class="phone-camera" aria-hidden="true"></span>
+      <span class="phone-glare" aria-hidden="true"></span>
+      <div class="phone-notification" aria-hidden="true">
+        <span class="phone-notification-icon"><svg viewBox="0 0 24 24"><path d="M1.7 22.3c5.7-5.7 11.3-5.7 17 0 3.3-3.3 3.5-5.3.8-6 2.7.7 3.5-1.1 2.3-5.6s-3.3-5.2-6.3-2.1c3-3 2.3-5.2-2.1-6.3S7 1.8 7.7 4.6C7 1.8 5 2.1 1.7 5.3c5.6 5.7 5.6 11.4 0 17z" fill="#fff"/></svg></span>
+        <span class="phone-notification-copy">
+          <b>Tanglee</b>
+          <span data-computer-en="Pick me up 👋" data-computer-zh="拿起来看看 👋">Pick me up 👋</span>
+        </span>
+      </div>
+      <button type="button" class="phone-pickup" id="phone-pickup" aria-label="Pick up the phone and open the desktop"></button>
+    </div>
+
+    <!-- Layer 2 (z-index: 2): Three.js WebGL 3D Studio Laptop & Desk with NoBlending alpha-0 screen cutout -->
+    <div class="webgl-layer" id="webgl-layer" aria-hidden="true"></div>
+
+    <!-- Curated 3D Bookshelf Detail & Jump-to-Book Popover Card -->
+    <aside class="studio-book-card" id="studio-book-card" hidden aria-label="Selected book details">
+      <button type="button" class="studio-book-dismiss" id="studio-book-dismiss" aria-label="Close book card">×</button>
+      <div class="studio-book-header">
+        <div class="studio-book-cover-wrap" id="studio-book-cover-wrap">
+          <img class="studio-book-cover" id="studio-book-cover" alt="" decoding="async">
+        </div>
+        <div class="studio-book-headings">
+          <div class="studio-book-badge-row">
+            <span class="studio-book-badge" id="studio-book-badge">Literature</span>
+            <span class="studio-book-counter" id="studio-book-counter"></span>
+          </div>
+          <h2 class="studio-book-title" id="studio-book-title"></h2>
+          <p class="studio-book-subtitle" id="studio-book-subtitle"></p>
+          <p class="studio-book-meta" id="studio-book-meta"></p>
+        </div>
+      </div>
+      <div class="studio-book-nav" role="group" aria-label="Browse shelf books">
+        <button type="button" class="studio-book-step" id="studio-book-prev">
+          <span data-computer-en="← Prev" data-computer-zh="← 上一本">← Prev</span>
+        </button>
+        <button type="button" class="studio-book-step" id="studio-book-next">
+          <span data-computer-en="Next →" data-computer-zh="下一本 →">Next →</span>
+        </button>
+      </div>
+      <div class="studio-book-actions">
+        <a class="studio-book-link" id="studio-book-link" href="#" target="_blank" rel="noopener noreferrer">
+          <span data-computer-en="Book page ↗" data-computer-zh="书籍页面 ↗" id="studio-book-link-label">Book page ↗</span>
+        </a>
+        <button type="button" class="studio-book-putback" id="studio-book-putback">
+          <span data-computer-en="Put Back" data-computer-zh="放回书架" id="studio-book-putback-label">Put Back</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Accessible keyboard entry (visually hidden; clicking directly on the 3D laptop opens & enters) -->
+    <button type="button" class="air-enter" id="air-enter" aria-controls="desktop-frame" aria-label="Enter Tang OS desktop">
+      <span data-computer-en="Enter desktop" data-computer-zh="进入桌面" id="air-enter-label">Enter desktop</span>
+    </button>
+
+    <!-- Minimalist Frosted-Glass Studio Camera & Atmosphere HUD -->
+    <nav class="studio-hud" id="studio-hud" aria-label="Studio camera and lighting controls">
+      <div class="studio-modes" role="group" aria-label="Camera view">
+        <button type="button" data-studio-view="overview" aria-pressed="true">
+          <span data-computer-en="Desk" data-computer-zh="书桌">Desk</span>
+        </button>
+        <button type="button" data-studio-view="screen" aria-pressed="false">
+          <span data-computer-en="Screen" data-computer-zh="屏幕">Screen</span>
+        </button>
+        <button type="button" data-studio-view="orbit" aria-pressed="false">
+          <span data-computer-en="Panorama" data-computer-zh="全景">Panorama</span>
+        </button>
+        <button type="button" data-studio-view="desktop" aria-pressed="false">
+          <span data-computer-en="Full Screen" data-computer-zh="全屏">Full Screen</span>
+        </button>
+      </div>
+      <span class="studio-divider" aria-hidden="true"></span>
+      <button type="button" class="studio-action" id="studio-view-reset" aria-label="Reset camera view">
+        <span data-computer-en="Reset View" data-computer-zh="复位" id="studio-reset-label">Reset View</span>
+      </button>
+      <button type="button" class="studio-action" id="studio-lid-toggle" aria-label="Toggle laptop lid">
+        <span data-computer-en="Close Lid" data-computer-zh="合上电脑" id="studio-lid-label">Close Lid</span>
+      </button>
+      <button type="button" class="studio-action" id="studio-theme-toggle" aria-label="Toggle studio background">
+        <span data-computer-en="Light Background" data-computer-zh="浅色背景" id="studio-theme-label">Light Background</span>
+      </button>
+      <button type="button" class="studio-action" id="studio-lang-toggle" aria-label="Switch language">中文</button>
+    </nav>
+
+    <!-- Hands-on Rubik's Cube mode (double-click the desk cube to enter) -->
+    <div class="studio-rubiks-bar" id="studio-rubiks-bar" hidden>
+      <div class="studio-rubiks-controls" role="toolbar" aria-label="Rubik's Cube controls">
+        <span class="studio-rubiks-status" id="studio-rubiks-status" aria-live="polite">
+          <span class="studio-rubiks-status-text" id="studio-rubiks-status-text">0 moves</span>
+          <span class="studio-rubiks-progress" aria-hidden="true"><i id="studio-rubiks-progress-fill"></i></span>
+        </span>
+        <span class="studio-divider" aria-hidden="true"></span>
+        <div class="studio-rubiks-twists" role="group" aria-label="Face turns">
+          <button type="button" class="studio-action" data-rubiks-twist="U" title="U (Shift: U')">U</button>
+          <button type="button" class="studio-action" data-rubiks-twist="R" title="R (Shift: R')">R</button>
+          <button type="button" class="studio-action" data-rubiks-twist="F" title="F (Shift: F')">F</button>
+          <button type="button" class="studio-action" data-rubiks-twist="L" title="L (Shift: L')">L</button>
+          <button type="button" class="studio-action" data-rubiks-twist="D" title="D (Shift: D')">D</button>
+          <button type="button" class="studio-action" data-rubiks-twist="B" title="B (Shift: B')">B</button>
+        </div>
+        <span class="studio-divider" aria-hidden="true"></span>
+        <button type="button" class="studio-action" data-rubiks-action="undo">
+          <span data-computer-en="Undo" data-computer-zh="撤销">Undo</span>
+        </button>
+        <button type="button" class="studio-action" data-rubiks-action="scramble">
+          <span data-computer-en="Scramble" data-computer-zh="打乱">Scramble</span>
+        </button>
+        <button type="button" class="studio-action studio-rubiks-solve" data-rubiks-action="solve">
+          <span data-computer-en="Solve" data-computer-zh="复原">Solve</span>
+        </button>
+        <span class="studio-divider" aria-hidden="true"></span>
+        <button type="button" class="studio-action" id="studio-rubiks-exit">
+          <span data-computer-en="Done" data-computer-zh="完成">Done</span>
+        </button>
+      </div>
+      <p class="studio-rubiks-hint">
+        <span data-computer-en="Drag a sticker to turn · drag elsewhere to rotate · U D L R F B (Shift reverses) · Esc" data-computer-zh="拖动色块转层 · 拖动空白处旋转 · U D L R F B（Shift 反向）· Esc 退出">Drag a sticker to turn · drag elsewhere to rotate · U D L R F B (Shift reverses) · Esc</span>
+      </p>
+    </div>
+
+    <!-- Subtle corner return button visible only when locked in Full Screen mode -->
+    <button type="button" class="studio-floating-return" id="studio-floating-return" hidden>
+      <span data-computer-en="← Desk View" data-computer-zh="← 书桌视角">← Desk View</span>
+    </button>
+
+    <p class="air-load-error" id="air-load-error" hidden><a href="{{ '/retro/desktop/' | relative_url }}" data-computer-en="Open desktop directly" data-computer-zh="直接打开桌面">Open desktop directly</a></p>
+    <noscript><p class="air-no-script"><a href="{{ '/retro/desktop/' | relative_url }}">Open desktop / 打开桌面</a></p></noscript>
+  </main>
+</body>
+</html>

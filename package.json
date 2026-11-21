@@ -1,0 +1,24 @@
+{
+  "name": "tanglee-macos",
+  "private": true,
+  "scripts": {
+    "preview": "bash preview-local.sh",
+    "export:resume": "node tools/export-resume.mjs",
+    "build:desktop": "npm run build:icons && npm run build:macbook-studio && npm run build:pixi-study && npm run build:terminal",
+    "build:icons": "node tools/build-scene-icons.mjs",
+    "build:pixi-study": "node tools/build-pixi-study.mjs",
+    "build:macbook-studio": "node tools/build-macbook-studio.mjs",
+    "build:terminal": "node tools/build-terminal.mjs"
+  },
+  "devDependencies": {
+    "@tabler/icons": "3.48.0",
+    "esbuild": "0.28.2",
+    "playwright": "1.62.1"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
+    "pixi.js": "8.22.0",
+    "three": "0.186.1"
+  }
+}

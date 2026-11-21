@@ -1,0 +1,131 @@
+/* The gate is a full-window sign-in surface over the existing wallpaper.
+   Eight colors encode slope identity; other controls use the shell's neutral palette. */
+.lock-pattern{color:var(--shell-text,#232b31);font-family:var(--sans,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif)}
+.lock-pattern-layout{display:grid;grid-template-columns:minmax(200px,1fr) minmax(220px,.94fr);align-items:center;gap:26px}
+.lock-board{position:relative;width:min(100%,300px);aspect-ratio:1;margin:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.lock-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.lock-lines line{stroke:var(--lock-slope-color,var(--shell-focus,#267064));stroke-width:4;stroke-linecap:round}
+.lock-lines line.is-repeated{stroke-dasharray:5 7}
+.lock-lines line.lock-preview{stroke:var(--shell-muted,#596770);stroke-width:2;stroke-dasharray:3 6;opacity:.65}
+.lock-point{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;min-height:48px;display:grid;place-items:center;padding:0;border:1px solid var(--shell-border,#d5dce0);border-radius:50%;background:var(--shell-surface,#f9fafb);color:var(--shell-muted,#596770);font:500 14px/1 var(--sans,sans-serif);cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.lock-point.is-selected{background:var(--shell-selection,#e0ebe7);border-color:var(--shell-focus,#267064);color:var(--shell-text,#232b31)}
+.lock-point.is-last{box-shadow:0 0 0 3px var(--shell-surface,#f9fafb),0 0 0 4px var(--shell-focus,#267064)}
+.lock-point:hover{border-color:var(--shell-text,#232b31)}
+.lock-pattern button:focus-visible,.lock-help summary:focus-visible{outline:3px solid var(--shell-focus,#267064);outline-offset:4px}
+.lock-counts{display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:600;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.lock-slopes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;list-style:none;padding:0;margin:0}
+.lock-slopes li{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:32px;padding:5px 8px;border:1px solid var(--shell-border,#d5dce0);border-left:3px solid var(--lock-slope-color);border-radius:8px;font:500 12px/1.3 ui-monospace,SFMono-Regular,monospace;color:var(--shell-muted,#596770)}
+.lock-slopes .is-used{background:color-mix(in srgb,var(--lock-slope-color) 16%,var(--shell-surface,#f9fafb));color:var(--shell-text,#232b31);border-color:var(--lock-slope-color)}
+.lock-slopes .is-repeated{border-style:dashed}
+.lock-slope-state{font:500 10px/1.3 var(--sans,sans-serif);opacity:.8}
+.lock-status{min-height:44px;margin:13px 0 10px;color:var(--shell-muted,#596770);font-size:12px;line-height:1.65}
+.lock-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.lock-actions button{min-height:44px;border:1px solid var(--shell-border,#d5dce0);border-radius:10px;padding:9px 13px;background:var(--shell-secondary,#edf0f2);color:var(--shell-text,#232b31);font:500 12px/1.4 var(--sans,sans-serif);cursor:pointer}
+.lock-actions button:disabled{opacity:.38;cursor:default}
+.lock-actions .lock-primary{grid-column:1/-1;background:var(--shell-text,#232b31);border-color:var(--shell-text,#232b31);color:var(--shell-surface,#f9fafb)}
+.lock-help{margin-top:12px;color:var(--shell-muted,#596770);font-size:11px;line-height:1.65}
+.lock-help summary{cursor:pointer;min-height:30px;padding:6px 0}
+.lock-help p{margin:7px 0}
+.lock-path{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+
+/* Collapsing only the locked header track lets the same image fill the sign-in viewport. */
+html[data-desktop-locked="true"]{--menubar-height:0px}
+html[data-desktop-locked="true"] .desktop-menubar{height:0;min-height:0;padding-block:0;border:0;visibility:hidden;overflow:hidden}
+html[data-desktop-locked="true"] #desktop [data-window],html[data-desktop-locked="true"] .taskbar{visibility:hidden;pointer-events:none}
+.desktop-lock-gate{--login-ink:#f4f7fb;position:fixed;inset:var(--lock-top,0px) 0 var(--lock-bottom,0px);z-index:200;display:flex;align-items:center;justify-content:center;overflow:auto;overscroll-behavior:contain;padding:64px 20px;background:rgb(11 20 29 / .59);color:var(--login-ink);font-family:var(--sans,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif)}
+:root[data-theme="dark"] .desktop-lock-gate{background:rgb(7 14 22 / .66)}
+html[data-desktop-locked="false"] .desktop-lock-gate,.desktop-lock-gate[hidden]{display:none!important}
+.desktop-lock-login{width:min(100%,340px);margin:auto;text-align:center;flex:none}
+.desktop-lock-person img{display:block;width:80px;height:80px;object-fit:cover;object-position:center;border-radius:50%;margin:0 auto;border:1px solid rgb(255 255 255 / .45);box-shadow:0 3px 16px rgb(5 12 20 / .15)}
+.desktop-lock-person h1{font-size:24px;font-weight:500;line-height:1.25;letter-spacing:-.025em;margin:14px 0 12px;color:var(--login-ink)}
+.desktop-lock-gate .lock-pattern{color:var(--login-ink)}
+.desktop-lock-gate .lock-pattern-layout{grid-template-columns:1fr;gap:8px}
+.desktop-lock-gate .lock-board{width:min(100%,280px)}
+.desktop-lock-gate .lock-point{width:48px;height:48px;min-height:48px;border:1px solid transparent;box-shadow:none;background:transparent;color:var(--login-ink)}
+.desktop-lock-gate .lock-point-number{display:none}
+.desktop-lock-gate .lock-point::after{content:"";width:9px;height:9px;border:1px solid rgb(244 247 251 / .8);border-radius:50%;background:rgb(244 247 251 / .48)}
+.desktop-lock-gate .lock-point.is-selected::after{width:12px;height:12px;background:var(--login-ink);border-color:var(--login-ink)}
+.desktop-lock-gate .lock-point:hover,.desktop-lock-gate .lock-point.is-last{background:rgb(244 247 251 / .08);border-color:rgb(244 247 251 / .2)}
+.desktop-lock-gate .lock-lines line{stroke-width:3.5}
+.desktop-lock-gate .lock-lines line.lock-preview{stroke:var(--login-ink);stroke-width:1.5;opacity:.5}
+.desktop-lock-gate .lock-counts,.desktop-lock-gate .lock-status,.desktop-lock-gate .lock-help{position:absolute!important;width:1px;height:1px;min-height:0;margin:0;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
+.desktop-lock-gate .lock-slopes{display:flex;align-items:center;justify-content:center;gap:11px;margin:0 auto}
+.desktop-lock-gate .lock-slopes li{display:block;flex:none;min-height:0;width:12px;height:12px;padding:0;border:1.5px solid var(--lock-slope-color);border-radius:50%;background:transparent;opacity:.45}
+.desktop-lock-gate .lock-slopes li>span{display:none}
+.desktop-lock-gate .lock-slopes .is-used{background:var(--lock-slope-color);opacity:1;box-shadow:0 0 0 2px color-mix(in srgb,var(--lock-slope-color) 15%,transparent)}
+.desktop-lock-gate .lock-slopes .is-repeated{outline:1px dashed var(--login-ink);outline-offset:3px}
+.desktop-lock-gate .lock-actions{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px}
+.desktop-lock-gate .lock-actions button{display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:11px;border:1px solid transparent;border-radius:50%;background:transparent;color:var(--login-ink)}
+.desktop-lock-gate .lock-actions button:not(:disabled):hover{background:rgb(244 247 251 / .1)}
+.desktop-lock-gate .lock-actions .lock-primary{background:rgb(244 247 251 / .16);border-color:rgb(244 247 251 / .28);grid-column:auto}
+.desktop-lock-gate .lock-actions svg,.desktop-lock-utilities svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75}
+.desktop-lock-gate [data-lock-invalid="true"] .lock-primary{outline:1px dashed var(--login-ink);outline-offset:4px}
+.desktop-lock-utilities{position:absolute;top:16px;right:20px;display:flex;gap:8px;align-items:center}
+.desktop-lock-utilities button{display:grid;place-items:center;min-width:44px;height:44px;border:1px solid transparent;border-radius:50%;padding:8px;background:transparent;color:var(--login-ink);font:500 12px/1 var(--sans,sans-serif);cursor:pointer}
+.desktop-lock-utilities button:hover{background:rgb(244 247 251 / .1)}
+.desktop-lock-clock{position:absolute;top:24px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;user-select:none;color:#fff;text-shadow:0 2px 16px rgb(4 10 20 / .35)}
+.desktop-lock-date{font:600 14px/1.2 var(--sans,sans-serif);letter-spacing:.01em;opacity:.92}
+.desktop-lock-time{font:600 54px/1.04 var(--sans,sans-serif);letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin-top:2px}
+@media(max-height:820px){.desktop-lock-clock{display:none}}
+.desktop-lock-recovery{position:relative;margin-top:10px}
+.desktop-lock-recovery-actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.desktop-lock-recovery button{border:0;background:transparent;color:var(--login-ink);font:400 12px/1.4 var(--sans,sans-serif);padding:6px 11px;min-height:34px;cursor:pointer;border-radius:999px;display:inline-flex;align-items:center;gap:5px}
+.desktop-lock-recovery button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.75}
+.desktop-lock-recovery [data-lock-forgot]:hover{text-decoration:underline;text-underline-offset:4px}
+.desktop-lock-hint{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 8px);width:min(280px,calc(100vw - 40px));margin:0;padding:14px 16px;border:1px solid var(--shell-border,#d5dce0);border-radius:12px;background:var(--shell-surface,#f9fafb);color:var(--shell-text,#232b31);font-size:12px;line-height:1.7;text-align:left;box-shadow:0 8px 24px rgb(5 12 20 / .16);z-index:1}
+.desktop-lock-exits{position:absolute;left:24px;bottom:14px;display:flex;gap:24px;align-items:center}
+.desktop-lock-exits a{display:inline-flex;align-items:center;min-height:32px;color:var(--login-ink);font-size:11px;text-decoration:none;text-underline-offset:4px}
+.desktop-lock-exits a:hover{text-decoration:underline}
+.desktop-lock-load-error{font-size:12px;line-height:1.6}
+.desktop-lock-gate button:focus-visible,.desktop-lock-gate a:focus-visible{outline:2px solid var(--login-ink);outline-offset:4px}
+@media(max-width:600px){
+  .lock-pattern-layout{grid-template-columns:1fr;gap:8px}
+  .lock-board{width:min(100%,270px)}
+  .lock-counts{margin-bottom:9px}
+  .lock-status{min-height:34px;margin:9px 0;font-size:11px}
+  .lock-actions{grid-template-columns:1fr 1fr 1.6fr}
+  .lock-actions .lock-primary{grid-column:auto;padding-left:8px;padding-right:8px}
+  .lock-actions button{font-size:11px;padding:9px 8px}
+  .lock-help{margin-top:6px}
+  .desktop-lock-gate .lock-board{width:min(100%,260px)}
+  .desktop-lock-person img{width:72px;height:72px}
+  .desktop-lock-person h1{font-size:23px;margin-top:12px}
+  .desktop-lock-exits{left:50%;transform:translateX(-50%);bottom:12px}
+  .desktop-lock-utilities{top:10px;right:12px}
+}
+@media(max-height:640px) and (max-width:600px){
+  .lock-board{width:min(100%,180px)}
+  .lock-point{width:44px;height:44px;min-height:44px;font-size:12px}
+  .lock-counts{font-size:11px;margin-bottom:6px}
+  .lock-status{min-height:30px;margin:6px 0;font-size:10px}
+  .desktop-lock-gate{padding-block:52px}
+  .desktop-lock-person img{width:56px;height:56px}
+  .desktop-lock-person h1{font-size:20px;margin:8px 0 5px}
+  .desktop-lock-gate .lock-board{width:210px}
+  .desktop-lock-gate .lock-actions{margin-top:14px}
+  .desktop-lock-hint{top:auto;bottom:calc(100% + 8px)}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .lock-pattern-layout{grid-template-columns:minmax(170px,1fr) minmax(220px,1fr);gap:22px}
+  .lock-board{width:min(100%,190px)}
+  .lock-counts{font-size:11px;margin-bottom:7px}
+  .lock-status{min-height:30px;margin:6px 0;font-size:10px}
+  .lock-actions{grid-template-columns:1fr 1fr 1.6fr}
+  .lock-actions .lock-primary{grid-column:auto;font-size:11px;padding:9px 7px}
+  .desktop-lock-gate{padding:14px 20px}
+  .desktop-lock-person img{width:40px;height:40px}
+  .desktop-lock-person h1{font-size:18px;margin:7px 0 0}
+  .desktop-lock-gate .lock-board{width:162px}
+  .desktop-lock-gate .lock-pattern-layout{gap:4px}
+  .desktop-lock-gate .lock-actions{margin-top:8px}
+  .desktop-lock-gate .lock-slopes{gap:10px}
+  .desktop-lock-gate .lock-slopes li{width:10px;height:10px}
+  .desktop-lock-recovery{margin-top:3px}
+  .desktop-lock-hint{top:auto;bottom:calc(100% + 8px)}
+  .desktop-lock-exits{left:20px;bottom:10px;transform:none}
+  .desktop-lock-utilities{top:10px;right:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+  :root:not([data-motion="reduced"]) .lock-point,:root:not([data-motion="reduced"]) .lock-actions button{transition:background-color .15s ease,box-shadow .15s ease}
+  :root:not([data-motion="reduced"]) .desktop-lock-gate .lock-slopes li{transition:opacity .15s ease}
+}

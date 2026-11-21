@@ -1,0 +1,51 @@
+<section class="os-window cli-window" id="window-workbench" role="dialog" aria-labelledby="title-workbench" data-window="workbench" data-cli-theme="aura" style="--window-x: calc(50% - 420px); --window-y: 7%; --window-width: 840px;" hidden>
+  <div class="window-titlebar" data-drag>
+    <h2 id="title-workbench"><svg aria-hidden="true"><use href="#icon-terminal"></use></svg> <span data-desktop-name="workbench">Terminal</span></h2>
+    <div class="cli-shell-dropdown" id="cli-shell-dropdown">
+      <button type="button" class="cli-shell-badge" id="cli-shell-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="cli-shell-menu" aria-label="Select zsh prompt theme">
+        <i class="cli-shell-dot" aria-hidden="true"></i>
+        <span>zsh · </span>
+        <strong id="cli-theme-active-label">aura</strong>
+        <svg class="cli-shell-caret" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-down"></use></svg>
+      </button>
+      <div class="cli-shell-menu" id="cli-shell-menu" role="menu" aria-label="zsh prompt themes" hidden>
+        <button type="button" role="menuitemradio" class="cli-shell-option" data-cli-theme-choice="aura" aria-checked="true">
+          <span class="cli-option-swatch" data-swatch="aura" aria-hidden="true"></span>
+          <span class="cli-option-name">aura</span>
+          <span class="cli-option-hint">❯</span>
+        </button>
+        <button type="button" role="menuitemradio" class="cli-shell-option" data-cli-theme-choice="robbyrussell" aria-checked="false">
+          <span class="cli-option-swatch" data-swatch="robbyrussell" aria-hidden="true"></span>
+          <span class="cli-option-name">robbyrussell</span>
+          <span class="cli-option-hint">➜</span>
+        </button>
+        <button type="button" role="menuitemradio" class="cli-shell-option" data-cli-theme-choice="agnoster" aria-checked="false">
+          <span class="cli-option-swatch" data-swatch="agnoster" aria-hidden="true"></span>
+          <span class="cli-option-name">agnoster</span>
+          <span class="cli-option-hint">›</span>
+        </button>
+        <button type="button" role="menuitemradio" class="cli-shell-option" data-cli-theme-choice="ys" aria-checked="false">
+          <span class="cli-option-swatch" data-swatch="ys" aria-hidden="true"></span>
+          <span class="cli-option-name">ys</span>
+          <span class="cli-option-hint">$</span>
+        </button>
+        <button type="button" role="menuitemradio" class="cli-shell-option" data-cli-theme-choice="pure" aria-checked="false">
+          <span class="cli-option-swatch" data-swatch="pure" aria-hidden="true"></span>
+          <span class="cli-option-name">pure</span>
+          <span class="cli-option-hint">❯</span>
+        </button>
+        <button type="button" role="menuitemradio" class="cli-shell-option" data-cli-theme-choice="cloud" aria-checked="false">
+          <span class="cli-option-swatch" data-swatch="cloud" aria-hidden="true"></span>
+          <span class="cli-option-name">cloud</span>
+          <span class="cli-option-hint">☁</span>
+        </button>
+      </div>
+    </div>
+    <div class="window-controls"><button data-minimize="workbench" aria-label="Minimize Terminal">−</button><button data-close="workbench" aria-label="Close Terminal">×</button></div>
+  </div>
+  <div class="window-content cli-frame">
+    <div class="cli-terminal" id="cli-terminal" data-cli-theme="aura" aria-label="Terminal" aria-busy="false"></div>
+    <p class="cli-status" id="cli-status" role="status" hidden></p>
+    <span id="cli-keyboard-help" class="cli-sr-only">Enter runs a command. Arrow keys edit the line and browse history. Control L clears the screen. Control C cancels. Pasted line breaks become spaces; press Enter to run. Type help for commands or theme to switch zsh styles.</span>
+  </div>
+</section>
