@@ -3,6 +3,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {gzipSync} from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
+import {writeBundleHashes} from './update-bundle-hashes.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const pixi=path.join(root,'node_modules/pixi.js');
 const version=JSON.parse(await readFile(path.join(pixi,'package.json'),'utf8')).version;
@@ -24,4 +25,4 @@ for(const name of packages){
   notices.push(name+' '+metadata.version+'\n'+license.trim());
 }
 await writeFile(path.join(root,'assets/licenses/pixi-study.txt'),notices.join('\n\n------------------------------\n\n')+'\n');
-const bytes=await readFile(outfile);console.log(JSON.stringify({pixi:version,bytes:bytes.length,gzipBytes:gzipSync(bytes).length,packages}));
+const bytes=await readFile(outfile);await writeBundleHashes();console.log(JSON.stringify({pixi:version,bytes:bytes.length,gzipBytes:gzipSync(bytes).length,packages}));

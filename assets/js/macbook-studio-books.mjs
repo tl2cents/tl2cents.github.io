@@ -53,10 +53,14 @@ import {
 
 export const CURATED_BOOKS = [...LITERATURE_BOOKS, ...TECH_BOOKS];
 
-const SPINE_CANVAS_W = 384;
-const SPINE_CANVAS_H = 1024;
-const COVER_CANVAS_W = 720;
-const COVER_CANVAS_H = 1024;
+const SPINE_DESIGN_W = 384;
+const SPINE_DESIGN_H = 1024;
+const SPINE_CANVAS_W = 288;
+const SPINE_CANVAS_H = 768;
+const COVER_DESIGN_W = 720;
+const COVER_DESIGN_H = 1024;
+const COVER_CANVAS_W = 540;
+const COVER_CANVAS_H = 768;
 
 function normalizeBookId(idOrPrefixed) {
   if (!idOrPrefixed || typeof idOrPrefixed !== 'string') return null;
@@ -189,15 +193,14 @@ function resolveConfiguredBooks(bookConfig) {
   });
 }
 
-function buildBrassNameplateMaterial(track, hasBrowserDom, label) {
-  if (!hasBrowserDom) {
-    return track(new MeshStandardMaterial({ color: '#cfa968', roughness: 0.28, metalness: 0.85 }));
-  }
+function hydrateBrassNameplateMaterial(mat, track, hasBrowserDom, label) {
+  if (!hasBrowserDom || !mat || mat.map) return;
   const c = document.createElement('canvas');
-  c.width = 768;
-  c.height = 96;
+  c.width = 512;
+  c.height = 64;
   const ctx = c.getContext('2d');
   if (ctx) {
+    ctx.scale(512 / 768, 64 / 96);
     const grad = ctx.createLinearGradient(0, 0, 768, 96);
     grad.addColorStop(0, '#dfc084');
     grad.addColorStop(0.5, '#c89f58');
@@ -225,11 +228,9 @@ function buildBrassNameplateMaterial(track, hasBrowserDom, label) {
   }
   const tex = track(new CanvasTexture(c));
   tex.colorSpace = SRGBColorSpace;
-  return track(new MeshStandardMaterial({
-    map: tex,
-    roughness: 0.30,
-    metalness: 0.82,
-  }));
+  mat.color.set('#ffffff');
+  mat.map = tex;
+  mat.needsUpdate = true;
 }
 
 export function createStudioBookcaseCollection({
@@ -297,8 +298,13 @@ export function createStudioBookcaseCollection({
     color: '#ffe6bd',
   }));
 
-  const pageTextures = buildPageBlockTextures(track, hasBrowserDom);
+  let pageTextures = null;
+  const pageMaterials = [];
   const coverPreviews = new Map();
+  const deferredShelfTasks = [];
+  let shelfDisposed = false;
+  let shelfIdleHandle = 0;
+  let shelfIdleUsesCallback = false;
 
   // ============================================================================
   // 1. TWO-BAY CRAFTSMAN WALNUT & WHITE-OAK LIBRARY BOOKCASE (`studio-bookshelf`)
@@ -410,8 +416,20 @@ export function createStudioBookcaseCollection({
   // Engraved Brushed-Brass Column Nameplates (`Literature` & `Research`)
   const leftPlaqueLabel = bookConfig?.left_plaque ?? bookConfig?.leftPlaque ?? 'Literature';
   const rightPlaqueLabel = bookConfig?.right_plaque ?? bookConfig?.rightPlaque ?? 'Research';
-  const litPlateMat = buildBrassNameplateMaterial(track, hasBrowserDom, leftPlaqueLabel);
-  const techPlateMat = buildBrassNameplateMaterial(track, hasBrowserDom, rightPlaqueLabel);
+  const litPlateMat = track(new MeshStandardMaterial({ color: '#cfa968', roughness: 0.30, metalness: 0.82 }));
+  const techPlateMat = track(new MeshStandardMaterial({ color: '#cfa968', roughness: 0.30, metalness: 0.82 }));
+  if (hasBrowserDom) {
+    deferredShelfTasks.push(() => {
+      hydrateBrassNameplateMaterial(litPlateMat, track, hasBrowserDom, leftPlaqueLabel);
+      hydrateBrassNameplateMaterial(techPlateMat, track, hasBrowserDom, rightPlaqueLabel);
+      pageTextures = buildPageBlockTextures(track, hasBrowserDom);
+      for (const pm of pageMaterials) {
+        pm.map = pageTextures.map;
+        pm.bumpMap = pageTextures.bumpMap;
+        pm.needsUpdate = true;
+      }
+    });
+  }
   const plateGeo = track(new RoundedBoxGeometry(1.72, 0.21, 0.028, 2, 0.008));
 
   const litPlate = new Mesh(plateGeo, litPlateMat);
@@ -442,76 +460,23 @@ export function createStudioBookcaseCollection({
     const boardThick = 0.022;
     const crownBulge = Math.min(0.036, thickness * 0.11);
 
-    // Paint 384x1024 Spine & Spine Bump
-    let spineMap = null;
-    let spineBump = null;
-    let coverMap = null;
-    let coverBump = null;
-
-    if (hasBrowserDom) {
-      const sCanvas = document.createElement('canvas');
-      sCanvas.width = SPINE_CANVAS_W;
-      sCanvas.height = SPINE_CANVAS_H;
-      const sCtx = sCanvas.getContext('2d');
-
-      const sbCanvas = document.createElement('canvas');
-      sbCanvas.width = SPINE_CANVAS_W;
-      sbCanvas.height = SPINE_CANVAS_H;
-      const sbCtx = sbCanvas.getContext('2d');
-      if (sbCtx) {
-        sbCtx.fillStyle = '#808080';
-        sbCtx.fillRect(0, 0, SPINE_CANVAS_W, SPINE_CANVAS_H);
-      }
-      if (sCtx) {
-        paintSpineFn(sCtx, sbCtx, book, SPINE_CANVAS_W, SPINE_CANVAS_H);
-      }
-      spineMap = track(new CanvasTexture(sCanvas));
-      spineMap.colorSpace = SRGBColorSpace;
-      spineMap.anisotropy = 8;
-      spineBump = track(new CanvasTexture(sbCanvas));
-
-      // Paint 720x1024 Front Cover & Cover Bump
-      const cCanvas = document.createElement('canvas');
-      cCanvas.width = COVER_CANVAS_W;
-      cCanvas.height = COVER_CANVAS_H;
-      const cCtx = cCanvas.getContext('2d');
-
-      const cbCanvas = document.createElement('canvas');
-      cbCanvas.width = COVER_CANVAS_W;
-      cbCanvas.height = COVER_CANVAS_H;
-      const cbCtx = cbCanvas.getContext('2d');
-      if (cbCtx) {
-        cbCtx.fillStyle = '#808080';
-        cbCtx.fillRect(0, 0, COVER_CANVAS_W, COVER_CANVAS_H);
-      }
-      if (cCtx) {
-        paintCoverFn(cCtx, cbCtx, book, COVER_CANVAS_W, COVER_CANVAS_H);
-      }
-      coverMap = track(new CanvasTexture(cCanvas));
-      coverMap.colorSpace = SRGBColorSpace;
-      coverMap.anisotropy = 8;
-      coverBump = track(new CanvasTexture(cbCanvas));
-
-      coverPreviews.set(book.id, { image: cCanvas, dataUrl: '' });
-    }
-
     const group = new Group();
     group.name = `studio-book-${book.id}`;
 
+    // Start with solid cloth/leather binding colors for zero-cost first frame;
+    // spine typography hydrates in idle slices and front cover art paints lazily on hover/select!
     const spineMat = track(new MeshStandardMaterial({
-      color: hasBrowserDom ? '#ffffff' : bnd.spineColor,
-      map: spineMap,
-      bumpMap: spineBump,
-      bumpScale: 0.0055,
+      color: bnd.spineColor,
+      bumpMap: textures?.linen || null,
+      bumpScale: 0.003,
       roughness: bnd.roughness,
       metalness: bnd.metalness,
     }));
 
     const frontCoverArtMat = track(new MeshStandardMaterial({
-      color: hasBrowserDom ? '#ffffff' : bnd.coverColor,
-      map: coverMap,
-      bumpMap: coverBump,
-      bumpScale: 0.0048,
+      color: bnd.coverColor,
+      bumpMap: textures?.linen || null,
+      bumpScale: 0.003,
       roughness: bnd.roughness,
       metalness: bnd.metalness,
       polygonOffset: true,
@@ -537,19 +502,113 @@ export function createStudioBookcaseCollection({
 
     const pageMat = track(new MeshStandardMaterial({
       color: bnd.pageTint || '#f6f2e8',
-      map: pageTextures.map,
-      bumpMap: pageTextures.bumpMap,
+      map: pageTextures ? pageTextures.map : null,
+      bumpMap: pageTextures ? pageTextures.bumpMap : null,
       bumpScale: 0.004,
       roughness: 0.88,
       metalness: 0.0,
     }));
+    pageMaterials.push(pageMat);
 
-    const headbandTex = buildHeadbandTexture(track, hasBrowserDom, bnd.headbandColors);
     const headbandMat = track(new MeshStandardMaterial({
-      color: hasBrowserDom ? '#ffffff' : (bnd.headbandColors?.[0] || '#c8a464'),
-      map: headbandTex,
+      color: bnd.headbandColors?.[0] || '#c8a464',
       roughness: 0.82,
     }));
+
+    let spineHydrated = false;
+    let coverHydrated = false;
+
+    function ensureSpine() {
+      if (spineHydrated || shelfDisposed || !hasBrowserDom) return false;
+      spineHydrated = true;
+      const sCanvas = document.createElement('canvas');
+      sCanvas.width = SPINE_CANVAS_W;
+      sCanvas.height = SPINE_CANVAS_H;
+      const sCtx = sCanvas.getContext('2d');
+
+      const sbCanvas = document.createElement('canvas');
+      sbCanvas.width = SPINE_CANVAS_W;
+      sbCanvas.height = SPINE_CANVAS_H;
+      const sbCtx = sbCanvas.getContext('2d');
+      if (sbCtx) {
+        sbCtx.fillStyle = '#808080';
+        sbCtx.fillRect(0, 0, SPINE_CANVAS_W, SPINE_CANVAS_H);
+        sbCtx.save();
+        sbCtx.scale(SPINE_CANVAS_W / SPINE_DESIGN_W, SPINE_CANVAS_H / SPINE_DESIGN_H);
+      }
+      if (sCtx) {
+        sCtx.save();
+        sCtx.scale(SPINE_CANVAS_W / SPINE_DESIGN_W, SPINE_CANVAS_H / SPINE_DESIGN_H);
+        paintSpineFn(sCtx, sbCtx, book, SPINE_DESIGN_W, SPINE_DESIGN_H);
+        sCtx.restore();
+      }
+      if (sbCtx) sbCtx.restore();
+
+      const spineMap = track(new CanvasTexture(sCanvas));
+      spineMap.colorSpace = SRGBColorSpace;
+      spineMap.anisotropy = 4;
+      const spineBump = track(new CanvasTexture(sbCanvas));
+      spineMat.color.set('#ffffff');
+      spineMat.map = spineMap;
+      spineMat.bumpMap = spineBump;
+      spineMat.bumpScale = 0.0055;
+      spineMat.needsUpdate = true;
+
+      const headbandTex = buildHeadbandTexture(track, hasBrowserDom, bnd.headbandColors);
+      if (headbandTex) {
+        headbandMat.color.set('#ffffff');
+        headbandMat.map = headbandTex;
+        headbandMat.needsUpdate = true;
+      }
+      return true;
+    }
+
+    function ensureCover(notify = true) {
+      if (coverHydrated || shelfDisposed || !hasBrowserDom) return false;
+      coverHydrated = true;
+      ensureSpine();
+
+      const cCanvas = document.createElement('canvas');
+      cCanvas.width = COVER_CANVAS_W;
+      cCanvas.height = COVER_CANVAS_H;
+      const cCtx = cCanvas.getContext('2d');
+
+      const cbCanvas = document.createElement('canvas');
+      cbCanvas.width = COVER_CANVAS_W;
+      cbCanvas.height = COVER_CANVAS_H;
+      const cbCtx = cbCanvas.getContext('2d');
+      if (cbCtx) {
+        cbCtx.fillStyle = '#808080';
+        cbCtx.fillRect(0, 0, COVER_CANVAS_W, COVER_CANVAS_H);
+        cbCtx.save();
+        cbCtx.scale(COVER_CANVAS_W / COVER_DESIGN_W, COVER_CANVAS_H / COVER_DESIGN_H);
+      }
+      if (cCtx) {
+        cCtx.save();
+        cCtx.scale(COVER_CANVAS_W / COVER_DESIGN_W, COVER_CANVAS_H / COVER_DESIGN_H);
+        paintCoverFn(cCtx, cbCtx, book, COVER_DESIGN_W, COVER_DESIGN_H);
+        cCtx.restore();
+      }
+      if (cbCtx) cbCtx.restore();
+
+      const coverMap = track(new CanvasTexture(cCanvas));
+      coverMap.colorSpace = SRGBColorSpace;
+      coverMap.anisotropy = 4;
+      const coverBump = track(new CanvasTexture(cbCanvas));
+      frontCoverArtMat.color.set('#ffffff');
+      frontCoverArtMat.map = coverMap;
+      frontCoverArtMat.bumpMap = coverBump;
+      frontCoverArtMat.bumpScale = 0.0048;
+      frontCoverArtMat.needsUpdate = true;
+
+      coverPreviews.set(book.id, { image: cCanvas, dataUrl: '' });
+      if (notify) onTextureLoad();
+      return true;
+    }
+
+    if (hasBrowserDom) {
+      deferredShelfTasks.push(ensureSpine);
+    }
 
     const pivot = new Group();
     pivot.position.set(0, height / 2, 0);
@@ -626,7 +685,7 @@ export function createStudioBookcaseCollection({
     }
 
     const hitMeshes = [spineMesh, frontBoard, backBoard, frontCoverPlane, pageBlock];
-    return { group, pivot, hitMeshes };
+    return { group, pivot, hitMeshes, ensureSpine, ensureCover };
   }
 
   // Place the books and their supporting bookend inside a bay.
@@ -657,6 +716,8 @@ export function createStudioBookcaseCollection({
         group: built.group,
         pivot: built.pivot,
         hitMeshes: built.hitMeshes,
+        ensureSpine: built.ensureSpine,
+        ensureCover: built.ensureCover,
         restX: cx,
         restY: shelfY,
         restZ,
@@ -779,6 +840,68 @@ export function createStudioBookcaseCollection({
   let curInspectYaw = 0;
   let curInspectPitch = 0;
 
+  function cancelShelfIdle() {
+    if (!shelfIdleHandle) return;
+    if (shelfIdleUsesCallback && typeof cancelIdleCallback === 'function') cancelIdleCallback(shelfIdleHandle);
+    else clearTimeout(shelfIdleHandle);
+    shelfIdleHandle = 0;
+  }
+
+  function scheduleNextShelfChunk(delayMs = 48) {
+    if (shelfDisposed || !deferredShelfTasks.length || shelfIdleHandle) return;
+    if (typeof requestIdleCallback === 'function') {
+      shelfIdleUsesCallback = true;
+      shelfIdleHandle = requestIdleCallback(deadline => {
+        shelfIdleHandle = 0;
+        if (shelfDisposed) return;
+        let ran = 0;
+        while (deferredShelfTasks.length && (ran === 0 || (deadline.timeRemaining?.() ?? 0) > 5) && ran < 2) {
+          const fn = deferredShelfTasks.shift();
+          fn?.();
+          ran += 1;
+        }
+        if (ran > 0) onTextureLoad();
+        if (deferredShelfTasks.length) scheduleNextShelfChunk(32);
+      }, { timeout: 600 });
+    } else {
+      shelfIdleUsesCallback = false;
+      shelfIdleHandle = setTimeout(() => {
+        shelfIdleHandle = 0;
+        if (shelfDisposed) return;
+        let ran = 0;
+        while (deferredShelfTasks.length && ran < 2) {
+          const fn = deferredShelfTasks.shift();
+          fn?.();
+          ran += 1;
+        }
+        if (ran > 0) onTextureLoad();
+        if (deferredShelfTasks.length) scheduleNextShelfChunk(24);
+      }, delayMs);
+    }
+  }
+
+  function flushShelfTextures() {
+    if (shelfDisposed || !deferredShelfTasks.length) return;
+    cancelShelfIdle();
+    while (deferredShelfTasks.length) {
+      const fn = deferredShelfTasks.shift();
+      fn?.();
+    }
+    onTextureLoad();
+  }
+
+  if (hasBrowserDom && deferredShelfTasks.length) {
+    scheduleNextShelfChunk(60);
+  }
+
+  track({
+    dispose() {
+      shelfDisposed = true;
+      deferredShelfTasks.length = 0;
+      cancelShelfIdle();
+    },
+  });
+
   function getBookById(idOrPrefixed) {
     const clean = normalizeBookId(idOrPrefixed);
     return clean ? bookById.get(clean) || null : null;
@@ -786,6 +909,8 @@ export function createStudioBookcaseCollection({
 
   function getCoverPreviewDataUrl(idOrPrefixed) {
     const clean = normalizeBookId(idOrPrefixed);
+    const entry = clean ? bookById.get(clean) : null;
+    entry?.ensureCover?.(false);
     const preview = coverPreviews.get(clean);
     if (!preview) return '';
     if (preview.dataUrl) return preview.dataUrl;
@@ -804,7 +929,11 @@ export function createStudioBookcaseCollection({
   }
 
   function setHoveredBook(idOrNull) {
-    hoveredBookId = normalizeBookId(idOrNull);
+    const next = normalizeBookId(idOrNull);
+    if (next) {
+      bookById.get(next)?.ensureCover?.(true);
+    }
+    hoveredBookId = next;
   }
 
   function resetSelectedBookInspect() {
@@ -814,6 +943,9 @@ export function createStudioBookcaseCollection({
 
   function setSelectedBook(idOrNull) {
     const next = normalizeBookId(idOrNull);
+    if (next) {
+      bookById.get(next)?.ensureCover?.(true);
+    }
     if (next !== selectedBookId) {
       resetSelectedBookInspect();
     }
@@ -917,12 +1049,11 @@ export function createStudioBookcaseCollection({
     return moving;
   }
 
-  onTextureLoad();
-
   return {
     bookcaseGroup,
     books: runtimeBooks,
     interactiveItems,
+    flushShelfTextures,
     getBookById,
     getAdjacentBook,
     getCoverPreviewDataUrl,

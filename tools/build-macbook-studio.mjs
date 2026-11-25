@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { writeBundleHashes } from './update-bundle-hashes.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dependencies = process.env.THREE_STUDY_DEPENDENCIES || path.join(root, 'node_modules');
@@ -26,4 +27,5 @@ await build({
   banner: { js: '/* Hybrid WebGL + CSS3D Tang OS Studio. Three.js 0.186.1, MIT; see /assets/licenses/three.txt. */' },
 });
 const bytes = await readFile(outfile);
+await writeBundleHashes();
 console.log(JSON.stringify({ three: version, bytes: bytes.length, gzipBytes: gzipSync(bytes).length }));

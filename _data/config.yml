@@ -816,6 +816,7 @@ academic:
       venue_short: Preprint
       title: "A Counterexample to Tokareva’s Conjecture on Sums of Two Bent Functions"
       authors: Yansong Feng, Hao Jiang, Guancheng Li, Tianyi Li, and Lili Tang
+      contribution_note: Alphabetical Order
       highlight_author: Lili Tang
       summary: "TL;DR: We disprove Tokareva’s conjecture that every Boolean function on $\\mathbb{F}_2^n$ of algebraic degree at most $n/2$ can be written as a sum of two bent functions, constructing explicit counterexamples for all even $n \\ge 8$ via large-scale automated reasoning with LLM agents."
       links:

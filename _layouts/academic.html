@@ -177,7 +177,9 @@ comment: false
                     {{- _publication_authors -}}
                     {%- if publication.contribution_note -%}
                     <span class="academic-publication__contribution-note">
+                      {%- if publication.authors contains '*' -%}
                       <span class="academic-publication__contribution-note-mark" aria-hidden="true">*</span>
+                      {%- endif -%}
                       <span>{{ publication.contribution_note }}</span>
                     </span>
                     {%- endif -%}

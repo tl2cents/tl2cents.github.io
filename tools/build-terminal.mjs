@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import path from "node:path";
+import { writeBundleHashes } from "./update-bundle-hashes.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
@@ -28,4 +29,5 @@ await build({
   banner: { js: "/* Local @xterm/xterm 6.0.0 + @xterm/addon-fit 0.11.0; MIT notices: /assets/licenses/xterm.txt. */" }
 });
 const bytes = await readFile(outfile);
+await writeBundleHashes();
 console.log(JSON.stringify({ xterm: "6.0.0", fit: "0.11.0", bytes: bytes.length, gzipBytes: gzipSync(bytes).length }));

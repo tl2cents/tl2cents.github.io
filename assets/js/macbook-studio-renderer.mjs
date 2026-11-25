@@ -192,7 +192,6 @@ export function createMacbookStudioRenderer({
     initialLidOpen: lidOpen,
     bookConfig,
     onTextureLoad: () => {
-      renderer.shadowMap.needsUpdate = true;
       wake();
     },
   });
@@ -332,6 +331,9 @@ export function createMacbookStudioRenderer({
       seedRigFromCurrentCamera();
     }
     mode = next;
+    if (next === 'orbit' || next === 'bookshelf') {
+      studio.ensurePanoramaAssets?.({ evening });
+    }
     syncLighting();
     onModeSync(next);
     onStateChange({ mode, evening, lampOn, lidOpen });
@@ -520,7 +522,11 @@ export function createMacbookStudioRenderer({
       if (windowBounds && windowVista) {
         viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
         cameraFrustum.setFromProjectionMatrix(viewProjection);
-        windowVista.visible = cameraFrustum.intersectsBox(windowBounds);
+        const vistaVisible = cameraFrustum.intersectsBox(windowBounds);
+        if (vistaVisible && !windowVista.visible) {
+          studio.ensurePanoramaAssets?.({ evening });
+        }
+        windowVista.visible = vistaVisible;
       }
       renderer.render(scene, camera);
     } else {
@@ -1220,9 +1226,11 @@ export function createMacbookStudioRenderer({
       goalOrbitCenter.copy(DEFAULT_ORBIT_CENTER);
       clearSelectedBook(true, false);
     } else if (mode === 'bookshelf') {
+      studio.ensurePanoramaAssets?.({ evening });
       const shelfPose = studio.getBookcaseFocusPose?.();
       if (shelfPose) setGoalFromPose(shelfPose);
     } else if (mode === 'orbit') {
+      studio.ensurePanoramaAssets?.({ evening });
       clearSelectedBook(true, false);
       goalOrbitCenter.copy(PANORAMA_ORBIT_CENTER);
       goalSpherical.set(12.2, 1.12, -0.40);
@@ -1279,9 +1287,11 @@ export function createMacbookStudioRenderer({
   }
 
   if (mode === 'bookshelf') {
+    studio.ensurePanoramaAssets?.({ evening });
     const shelfPose = studio.getBookcaseFocusPose?.();
     if (shelfPose) setGoalFromPose(shelfPose);
   } else if (mode === 'orbit') {
+    studio.ensurePanoramaAssets?.({ evening });
     goalOrbitCenter.copy(PANORAMA_ORBIT_CENTER);
     goalSpherical.set(12.2, 1.12, -0.40);
   }
