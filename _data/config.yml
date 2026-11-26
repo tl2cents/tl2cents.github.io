@@ -685,10 +685,10 @@ academic:
         detail: 0009-0008-7492-478X
         url: https://orcid.org/0009-0008-7492-478X
         icon: fab fa-orcid
-      - label: Institution
-        detail: UCAS, China
-        url: https://english.ucas.ac.cn/
-        icon: fas fa-university
+      - label: X
+        detail: "@tangllean"
+        url: https://x.com/tangllean
+        icon: fab fa-x-twitter
       - label: GitHub
         detail: "@tl2cents"
         url: https://github.com/tl2cents

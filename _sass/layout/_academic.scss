@@ -414,6 +414,13 @@ $academic-name-scale: 1.92;
         font-size: .84rem;
       }
 
+      svg {
+        width: .84rem;
+        height: .84rem;
+        flex: 0 0 .84rem;
+        color: var(--ac-accent);
+      }
+
       &:hover,
       &:focus-visible {
         background: var(--ac-pill-bg);
