@@ -23,12 +23,8 @@ import {
   LinearMipmapLinearFilter,
 } from 'three';
 
-const DESIGN_SIZE = 1024;
-const DESIGN_HALF = DESIGN_SIZE * 0.5;
-const TEX_SIZE = 512;
+const TEX_SIZE = 1024;
 const HALF_SIZE = TEX_SIZE * 0.5;
-const TEX_SCALE = TEX_SIZE / DESIGN_SIZE;
-const INV_TEX_SCALE = DESIGN_SIZE / TEX_SIZE;
 
 // Exact sRGB components of `aluminumBodyMat` (`#cfd5de`) for zero-seam blending
 const BASE_R = 0xcf; // 207
@@ -516,17 +512,8 @@ function buildEmbeddedPbrTextureSet(lang, track) {
   iCtx.clearRect(0, 0, TEX_SIZE, TEX_SIZE);
   fCtx.clearRect(0, 0, TEX_SIZE, TEX_SIZE);
 
-  gCtx.save();
-  iCtx.save();
-  fCtx.save();
-  gCtx.scale(TEX_SCALE, TEX_SCALE);
-  iCtx.scale(TEX_SCALE, TEX_SCALE);
-  fCtx.scale(TEX_SCALE, TEX_SCALE);
-  drawEmbeddedChassisArchitecture(gCtx, fCtx, DESIGN_HALF, DESIGN_HALF);
-  drawCenterpieceMark(gCtx, iCtx, fCtx, lang, DESIGN_HALF, DESIGN_HALF);
-  fCtx.restore();
-  iCtx.restore();
-  gCtx.restore();
+  drawEmbeddedChassisArchitecture(gCtx, fCtx, HALF_SIZE, HALF_SIZE);
+  drawCenterpieceMark(gCtx, iCtx, fCtx, lang, HALF_SIZE, HALF_SIZE);
 
   const gRawBytes = gCtx.getImageData(0, 0, TEX_SIZE, TEX_SIZE).data;
   const iRawBytes = iCtx.getImageData(0, 0, TEX_SIZE, TEX_SIZE).data;
@@ -557,12 +544,12 @@ function buildEmbeddedPbrTextureSet(lang, track) {
   // - Debossed CNC grooves & relief moats = 55..95
   // - Chamfered flush-inlaid `Tang` / `唐` strokes = 168..214
   for (let y = 0; y < TEX_SIZE; y += 1) {
-    const dy = (y - HALF_SIZE) * INV_TEX_SCALE;
+    const dy = y - HALF_SIZE;
     const row = y * TEX_SIZE;
     for (let x = 0; x < TEX_SIZE; x += 1) {
-      const dx = (x - HALF_SIZE) * INV_TEX_SCALE;
+      const dx = x - HALF_SIZE;
       const idx = row + x;
-      const dist = Math.sqrt(dx * dx + dy * dy);
+      const dist = Math.hypot(dx, dy);
 
       // Gentle concave anodized micro-dish inside astrolabe ring
       const dish = (1 - smoothstep(140, 232, dist)) * 3.8;
@@ -606,29 +593,33 @@ function buildEmbeddedPbrTextureSet(lang, track) {
   const rData = roughImg.data;
 
   for (let y = 0; y < TEX_SIZE; y += 1) {
-    const dy = (y - HALF_SIZE) * INV_TEX_SCALE;
+    const dy = y - HALF_SIZE;
     const ym1 = y > 0 ? y - 1 : 0;
     const yp1 = y < TEX_SIZE - 1 ? y + 1 : TEX_SIZE - 1;
     const row = y * TEX_SIZE;
     const vNorm = dy / 180;
 
     for (let x = 0; x < TEX_SIZE; x += 1) {
-      const dx = (x - HALF_SIZE) * INV_TEX_SCALE;
+      const dx = x - HALF_SIZE;
       const xm1 = x > 0 ? x - 1 : 0;
       const xp1 = x < TEX_SIZE - 1 ? x + 1 : TEX_SIZE - 1;
       const idx = row + x;
       const p = idx * 4;
 
-      const dist = Math.sqrt(dx * dx + dy * dy);
+      const dist = Math.hypot(dx, dy);
       // Zero-rectangle outer boundary feather (strictly 0 by r = 486px, inside 512px edge)
       const edgeMask = 1 - smoothstep(408, 486, dist);
 
       const h = heightField[idx];
       const dhLight =
         heightField[yp1 * TEX_SIZE + xp1] - heightField[ym1 * TEX_SIZE + xm1];
-      const gx = heightField[row + xp1] - heightField[row + xm1];
-      const gy = heightField[yp1 * TEX_SIZE + x] - heightField[ym1 * TEX_SIZE + x];
-      const slopeMag = Math.min(1, ( Math.sqrt(gx * gx + gy * gy) * INV_TEX_SCALE ) / 36);
+      const slopeMag = Math.min(
+        1,
+        Math.hypot(
+          heightField[row + xp1] - heightField[row + xm1],
+          heightField[yp1 * TEX_SIZE + x] - heightField[ym1 * TEX_SIZE + x]
+        ) / 36
+      );
 
       const gCov = Math.min(1, gRaw[idx] * 0.72 + gSoft[idx] * 0.56);
       const iCov = iRaw[idx];
@@ -735,30 +726,32 @@ export function createEmbeddedLidLogo({
   track = x => x,
   hasBrowserDom = typeof document !== 'undefined',
   initialLanguage = 'en',
-  initialLidOpen = true,
   lidCenterY = 1.02,
   lidThick = 0.022,
   // Note: `lidShell` in `macbook-studio-model.mjs` sits at `z = -lidThick - 0.002` with
-  // `ExtrudeGeometry` `bevelThickness: 0.004`, putting its actual aluminum face at
+  // `ExtrudeGeometry` `bevelThickness: 0.004`, putting its actual outer aluminum face at
   // `z = -lidThick - 0.006`. Using `-lidThick - 0.0063` places the plane 0.0003 units (0.3mm)
   // paper-flush outside the outer bevel face so it is never occluded inside `lidShell`.
   lidOuterOffset = 0.0063,
   onTextureLoad = () => {},
 } = {}) {
   let currentLanguage = initialLanguage === 'zh' ? 'zh' : 'en';
-  let hydrated = false;
-  let canceled = false;
-  let idleHandle = 0;
-  let idleUsesCallback = false;
 
   const lidEmblemGroup = new Group();
   lidEmblemGroup.name = 'studio-lid-emblem';
   lidEmblemGroup.position.set(0, lidCenterY, -lidThick - lidOuterOffset);
 
+  // Always render the fixed `Tang` emblem regardless of UI language switching
+  const fixedTangMaps = hasBrowserDom ? buildEmbeddedPbrTextureSet('en', track) : null;
+
   const lidCrestFaceMat = track(
     new MeshStandardMaterial({
-      color: '#cfd5de',
-      roughness: 0.28,
+      color: fixedTangMaps ? '#ffffff' : '#cfd5de',
+      map: fixedTangMaps ? fixedTangMaps.map : null,
+      bumpMap: fixedTangMaps ? fixedTangMaps.bumpMap : null,
+      bumpScale: 0.0052,
+      roughnessMap: fixedTangMaps ? fixedTangMaps.roughnessMap : null,
+      roughness: fixedTangMaps ? 1.0 : 0.28,
       metalness: 0.80,
       transparent: true,
       depthWrite: false,
@@ -775,50 +768,7 @@ export function createEmbeddedLidLogo({
   lidCrestFace.rotation.x = Math.PI;
   lidCrestFace.position.z = 0;
   lidCrestFace.receiveShadow = true;
-  // Hide the unhydrated decal in browsers while the lid is open so it never renders an untextured quad.
-  lidCrestFace.visible = !hasBrowserDom;
   lidEmblemGroup.add(lidCrestFace);
-
-  function cancelPendingHydrate() {
-    if (!idleHandle) return;
-    if (idleUsesCallback && typeof cancelIdleCallback === 'function') cancelIdleCallback(idleHandle);
-    else clearTimeout(idleHandle);
-    idleHandle = 0;
-  }
-
-  function ensureMaps(notify = true) {
-    if (hydrated || canceled || !hasBrowserDom) return;
-    hydrated = true;
-    cancelPendingHydrate();
-    const maps = buildEmbeddedPbrTextureSet('en', track);
-    if (!maps) return;
-    lidCrestFaceMat.color.set('#ffffff');
-    lidCrestFaceMat.map = maps.map;
-    lidCrestFaceMat.bumpMap = maps.bumpMap;
-    lidCrestFaceMat.roughnessMap = maps.roughnessMap;
-    lidCrestFaceMat.roughness = 1.0;
-    lidCrestFaceMat.needsUpdate = true;
-    lidCrestFace.visible = true;
-    if (notify) onTextureLoad();
-  }
-
-  if (hasBrowserDom) {
-    if (!initialLidOpen) {
-      ensureMaps(false);
-    } else if (typeof requestIdleCallback === 'function') {
-      idleUsesCallback = true;
-      idleHandle = requestIdleCallback(() => ensureMaps(true), { timeout: 900 });
-    } else {
-      idleHandle = setTimeout(() => ensureMaps(true), 180);
-    }
-  }
-
-  track({
-    dispose() {
-      canceled = true;
-      cancelPendingHydrate();
-    },
-  });
 
   function setLanguage(nextLang) {
     currentLanguage = nextLang === 'zh' ? 'zh' : 'en';
@@ -832,7 +782,6 @@ export function createEmbeddedLidLogo({
     lidEmblemGroup,
     lidCrestFace,
     hitMeshes: [lidCrestFace],
-    ensureMaps,
     setLanguage,
     getLanguage,
   };

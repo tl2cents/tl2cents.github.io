@@ -115,6 +115,7 @@ export function createMacbookStudio({
   initialLidOpen = true,
   bookConfig = null,
   onTextureLoad = () => {},
+  onTexturesReady = () => {},
 } = {}) {
   installStudioFilmGrain(0.024);
   const disposables = new Set();
@@ -129,33 +130,48 @@ export function createMacbookStudio({
 
   const hasBrowserDom = typeof document !== 'undefined' && typeof Image !== 'undefined';
   const textureLoader = hasBrowserDom ? new TextureLoader() : null;
+  let pendingTextures = 0;
+  let texturesBuildComplete = false;
+  let texturesReadyNotified = false;
+  function notifyIfTexturesReady() {
+    if (!texturesReadyNotified && texturesBuildComplete && pendingTextures <= 0) {
+      texturesReadyNotified = true;
+      onTexturesReady();
+    }
+  }
+  function beginTextureLoad() {
+    pendingTextures += 1;
+    let done = false;
+    return () => {
+      if (done) return;
+      done = true;
+      pendingTextures = Math.max(0, pendingTextures - 1);
+      notifyIfTexturesReady();
+    };
+  }
 
-  function createPhotoMaterial(relativePath, fallbackHex = '#d8d0c4', { defer = false } = {}) {
+  function createPhotoMaterial(relativePath, fallbackHex = '#d8d0c4') {
     const mat = track(new MeshStandardMaterial({
-      color: !defer && hasBrowserDom ? '#ffffff' : fallbackHex,
+      color: hasBrowserDom ? '#ffffff' : fallbackHex,
       roughness: 0.58,
       metalness: 0.02,
     }));
-    let requested = false;
-    function loadPhoto() {
-      if (requested || disposed || !textureLoader) return;
-      requested = true;
+    if (textureLoader) {
+      const settle = beginTextureLoad();
       const tex = track(textureLoader.load(
         resolveStudioAssetUrl(relativePath),
         loaded => {
-          if (disposed) return;
           loaded.colorSpace = SRGBColorSpace;
-          mat.color.set('#ffffff');
-          mat.map = loaded;
           mat.needsUpdate = true;
           onTextureLoad();
-        }
+          settle();
+        },
+        undefined,
+        () => settle()
       ));
       tex.colorSpace = SRGBColorSpace;
-      if (!defer) mat.map = tex;
+      mat.map = tex;
     }
-    if (!defer) loadPhoto();
-    mat.userData.loadPhoto = loadPhoto;
     return mat;
   }
 
@@ -329,11 +345,10 @@ export function createMacbookStudio({
   function buildWindowVistaTexture(isEvening = false) {
     if (!hasBrowserDom) return null;
     const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
+    canvas.width = 768;
+    canvas.height = 768;
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
-    ctx.scale(512 / 768, 512 / 768);
 
     // Sky gradient
     const sky = ctx.createLinearGradient(0, 0, 0, 768);
@@ -426,27 +441,14 @@ export function createMacbookStudio({
     return tex;
   }
 
-  let windowVistaDayFallback = null;
-  let windowVistaNightFallback = null;
+  const windowVistaDayFallback = buildWindowVistaTexture(false);
+  const windowVistaNightFallback = buildWindowVistaTexture(true);
   let windowVistaDayPhoto = null;
   let windowVistaNightPhoto = null;
-  let windowVistaDayRequested = false;
-  let windowVistaNightRequested = false;
-  let panoramaAssetsRequested = false;
   const vistaDayColor = new Color('#dcebfb');
   const vistaNightColor = new Color('#16223b');
   const vistaDuskTint = new Color('#7087ae');
   const vistaNeutralTint = new Color('#ffffff');
-
-  function getWindowVistaFallback(isEvening) {
-    if (!hasBrowserDom) return null;
-    if (isEvening) {
-      if (!windowVistaNightFallback) windowVistaNightFallback = buildWindowVistaTexture(true);
-      return windowVistaNightFallback;
-    }
-    if (!windowVistaDayFallback) windowVistaDayFallback = buildWindowVistaTexture(false);
-    return windowVistaDayFallback;
-  }
 
   const windowGlassMat = track(new MeshBasicMaterial({
     color: '#fff5e0',
@@ -454,15 +456,19 @@ export function createMacbookStudio({
     opacity: 0.06,
   }));
   const windowSkyMat = track(new MeshBasicMaterial({
-    color: '#dcebfb',
-    map: null,
+    color: hasBrowserDom ? '#ffffff' : '#dcebfb',
+    map: windowVistaDayFallback,
   }));
 
   function loadWindowVista(file, paneAspect, onReady) {
     if (!textureLoader) return;
+    const settle = beginTextureLoad();
     const url = new URL(`../images/studio-photos/${file}`, import.meta.url);
     track(textureLoader.load(url.href, texture => {
-      if (disposed) return;
+      if (disposed) {
+        settle();
+        return;
+      }
       texture.colorSpace = SRGBColorSpace;
       texture.anisotropy = 4;
       const imageAspect = texture.image.width / texture.image.height;
@@ -474,14 +480,14 @@ export function createMacbookStudio({
       onReady(texture);
       applyCurtainDaylight();
       onTextureLoad();
-    }));
+      settle();
+    }, undefined, () => settle()));
   }
   const floorLampShadeMat = track(new MeshBasicMaterial({
     color: '#ffebc4',
   }));
 
-  // Defer East-wall photograph until Panorama mode so initial Desk view saves 196 KB of network & decode.
-  const donglingPhotoMat = createPhotoMaterial('/assets/images/photography/dongling-pass.webp', '#7b94a8', { defer: true });
+  const donglingPhotoMat = createPhotoMaterial('/assets/images/photography/dongling-pass.webp', '#7b94a8');
 
   // Helper to build a sculpted beveled walnut/oak framed photo with museum mat & gallery glass
   function createFramedArtwork({
@@ -910,24 +916,12 @@ export function createMacbookStudio({
   windowGroup.add(skyBackdrop);
 
   const windowPaneAspect = paneW / paneH;
-  function ensureWindowVistaForTheme(isEvening) {
-    if (disposed || !hasBrowserDom) return;
-    if (isEvening) {
-      if (!windowVistaNightRequested) {
-        windowVistaNightRequested = true;
-        getWindowVistaFallback(true);
-        loadWindowVista('window-vista-dusk.webp', windowPaneAspect, texture => {
-          windowVistaNightPhoto = texture;
-        });
-      }
-    } else if (!windowVistaDayRequested) {
-      windowVistaDayRequested = true;
-      getWindowVistaFallback(false);
-      loadWindowVista('window-vista.webp', windowPaneAspect, texture => {
-        windowVistaDayPhoto = texture;
-      });
-    }
-  }
+  loadWindowVista('window-vista.webp', windowPaneAspect, texture => {
+    windowVistaDayPhoto = texture;
+  });
+  loadWindowVista('window-vista-dusk.webp', windowPaneAspect, texture => {
+    windowVistaNightPhoto = texture;
+  });
 
   const openingHeight = openingTop - openingBottom;
   const openingCenter = (openingBottom + openingTop) / 2;
@@ -1917,10 +1911,10 @@ export function createMacbookStudio({
     }
   }
 
-  const KB_TEX_W = 1024;
-  const KB_TEX_H = 512;
-  const KB_PAD_X = 16;
-  const KB_PAD_Y = 14;
+  const KB_TEX_W = 2048;
+  const KB_TEX_H = 1024;
+  const KB_PAD_X = 32;
+  const KB_PAD_Y = 28;
   const worldToKbPxX = wx => KB_PAD_X + ((wx + innerKeySpan / 2) / innerKeySpan) * (KB_TEX_W - KB_PAD_X * 2);
   const worldToKbPxY = wz => KB_PAD_Y + ((wz - kbZMin) / kbZSpan) * (KB_TEX_H - KB_PAD_Y * 2);
 
@@ -2126,7 +2120,12 @@ export function createMacbookStudio({
     diffCanvas.height = KB_TEX_H;
     const dCtx = diffCanvas.getContext('2d');
 
-    if (lCtx && dCtx) {
+    const emCanvas = document.createElement('canvas');
+    emCanvas.width = KB_TEX_W;
+    emCanvas.height = KB_TEX_H;
+    const eCtx = emCanvas.getContext('2d');
+
+    if (lCtx && dCtx && eCtx) {
       dCtx.fillStyle = '#20232a';
       dCtx.fillRect(0, 0, KB_TEX_W, KB_TEX_H);
 
@@ -2227,14 +2226,17 @@ export function createMacbookStudio({
       dCtx.drawImage(legendCanvas, 0, 0);
       dCtx.restore();
 
+      eCtx.fillStyle = '#000000';
+      eCtx.fillRect(0, 0, KB_TEX_W, KB_TEX_H);
+      eCtx.drawImage(legendCanvas, 0, 0);
+
       const kbMap = track(new CanvasTexture(diffCanvas));
       kbMap.colorSpace = SRGBColorSpace;
-      kbMap.anisotropy = 4;
+      kbMap.anisotropy = 8;
 
-      // Cleared transparent pixels on `legendCanvas` already have RGB=(0,0,0), so reuse directly as emissiveMap!
-      const kbEmissiveMap = track(new CanvasTexture(legendCanvas));
+      const kbEmissiveMap = track(new CanvasTexture(emCanvas));
       kbEmissiveMap.colorSpace = SRGBColorSpace;
-      kbEmissiveMap.anisotropy = 4;
+      kbEmissiveMap.anisotropy = 8;
 
       keycapMat.color.set('#ffffff');
       keycapMat.map = kbMap;
@@ -2250,8 +2252,8 @@ export function createMacbookStudio({
   const kbNormals = [];
   const kbUvs = [];
   const kbIndices = [];
-  const skirtU = 2 / KB_TEX_W;
-  const skirtV = 1 - 2 / KB_TEX_H;
+  const skirtU = 4 / KB_TEX_W;
+  const skirtV = 1 - 4 / KB_TEX_H;
   const keyTopH = 0.012;
   const keyBevel = 0.004;
 
@@ -2384,14 +2386,12 @@ export function createMacbookStudio({
     lidEmblemGroup,
     lidCrestFace,
     hitMeshes: lidLogoHitMeshes,
-    ensureMaps: ensureLidMaps,
     setLanguage,
     getLanguage,
   } = createEmbeddedLidLogo({
     track,
     hasBrowserDom,
     initialLanguage,
-    initialLidOpen,
     lidCenterY,
     lidThick,
     onTextureLoad,
@@ -2475,7 +2475,6 @@ export function createMacbookStudio({
 
   function setHingeProgress(progress) {
     const t = Math.min(1, Math.max(0, progress));
-    if (t < 0.99) ensureLidMaps?.(true);
     lidGroup.rotation.x = t >= 1 ? openReclineRad : t <= 0 ? closedAngle : closedAngle + (openReclineRad - closedAngle) * t;
     // Keep the crest upright from the front when closed, and upright from behind when open!
     lidEmblemGroup.rotation.z = t > 0.55 ? Math.PI : 0;
@@ -2522,21 +2521,8 @@ export function createMacbookStudio({
     curtainVoileMat.color.set(evening ? '#e9e2d6' : '#f5f0e6');
     curtainVoileMat.emissive.set(evening ? '#2a3550' : '#ffeccb');
     atmosphereEvening = Boolean(evening);
-    if (panoramaAssetsRequested) {
-      ensureWindowVistaForTheme(atmosphereEvening);
-    }
     applyCurtainDaylight();
     cameraLed.visible = Boolean(focused);
-  }
-
-  function ensurePanoramaAssets({ evening = atmosphereEvening } = {}) {
-    if (disposed || !hasBrowserDom) return;
-    panoramaAssetsRequested = true;
-    donglingPhotoMat.userData?.loadPhoto?.();
-    ensureWindowVistaForTheme(Boolean(evening));
-    ensureLidMaps?.(false);
-    bookCollection.flushShelfTextures?.();
-    applyCurtainDaylight();
   }
 
   let atmosphereEvening = false;
@@ -2548,7 +2534,7 @@ export function createMacbookStudio({
     const photo = atmosphereEvening
       ? (windowVistaNightPhoto || windowVistaDayPhoto)
       : windowVistaDayPhoto;
-    const fallback = panoramaAssetsRequested ? getWindowVistaFallback(atmosphereEvening) : null;
+    const fallback = atmosphereEvening ? windowVistaNightFallback : windowVistaDayFallback;
     const vista = photo || fallback;
     if (windowSkyMat.map !== vista) {
       windowSkyMat.map = vista;
@@ -2665,8 +2651,12 @@ export function createMacbookStudio({
     disposables.clear();
   }
 
+  texturesBuildComplete = true;
+  notifyIfTexturesReady();
+
   return {
     root,
+    areTexturesReady: () => texturesReadyNotified,
     roomGroup,
     deskGroup,
     macbookGroup,
@@ -2720,7 +2710,6 @@ export function createMacbookStudio({
     setLanguage,
     getLanguage,
     setAtmosphere,
-    ensurePanoramaAssets,
     setHoveredItem,
     books: bookCollection.books,
     getBookById: bookCollection.getBookById,

@@ -72,6 +72,7 @@ export function createMacbookStudioRenderer({
   onStateChange = () => {},
   onRubiksChange = () => {},
   onFirstFrame = () => {},
+  onSceneReady = () => {},
 } = {}) {
   if (!webglHost || !cssCameraEl || !cssScreenEl) {
     throw new TypeError('Studio WebGL host and CSS3D camera/screen elements are required.');
@@ -186,15 +187,35 @@ export function createMacbookStudioRenderer({
   let modeBeforeRubiks = 'overview';
   let lastRubiksKey = '';
 
+  let firstFrameDone = false;
+  let studioTexturesDone = false;
+  let sceneReadyFired = false;
+  function maybeNotifySceneReady() {
+    if (!sceneReadyFired && firstFrameDone && studioTexturesDone) {
+      sceneReadyFired = true;
+      onSceneReady();
+    }
+  }
+
   const studio = createMacbookStudio({
     shadow: true,
     initialLanguage,
     initialLidOpen: lidOpen,
     bookConfig,
     onTextureLoad: () => {
+      renderer.shadowMap.needsUpdate = true;
       wake();
     },
+    onTexturesReady: () => {
+      studioTexturesDone = true;
+      renderer.shadowMap.needsUpdate = true;
+      wake();
+      maybeNotifySceneReady();
+    },
   });
+  if (studio.areTexturesReady?.()) {
+    studioTexturesDone = true;
+  }
   scene.add(studio.root);
 
   const westWindow = studio.root.getObjectByName('studio-window');
@@ -331,9 +352,6 @@ export function createMacbookStudioRenderer({
       seedRigFromCurrentCamera();
     }
     mode = next;
-    if (next === 'orbit' || next === 'bookshelf') {
-      studio.ensurePanoramaAssets?.({ evening });
-    }
     syncLighting();
     onModeSync(next);
     onStateChange({ mode, evening, lampOn, lidOpen });
@@ -522,11 +540,7 @@ export function createMacbookStudioRenderer({
       if (windowBounds && windowVista) {
         viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
         cameraFrustum.setFromProjectionMatrix(viewProjection);
-        const vistaVisible = cameraFrustum.intersectsBox(windowBounds);
-        if (vistaVisible && !windowVista.visible) {
-          studio.ensurePanoramaAssets?.({ evening });
-        }
-        windowVista.visible = vistaVisible;
+        windowVista.visible = cameraFrustum.intersectsBox(windowBounds);
       }
       renderer.render(scene, camera);
     } else {
@@ -1226,11 +1240,9 @@ export function createMacbookStudioRenderer({
       goalOrbitCenter.copy(DEFAULT_ORBIT_CENTER);
       clearSelectedBook(true, false);
     } else if (mode === 'bookshelf') {
-      studio.ensurePanoramaAssets?.({ evening });
       const shelfPose = studio.getBookcaseFocusPose?.();
       if (shelfPose) setGoalFromPose(shelfPose);
     } else if (mode === 'orbit') {
-      studio.ensurePanoramaAssets?.({ evening });
       clearSelectedBook(true, false);
       goalOrbitCenter.copy(PANORAMA_ORBIT_CENTER);
       goalSpherical.set(12.2, 1.12, -0.40);
@@ -1287,11 +1299,9 @@ export function createMacbookStudioRenderer({
   }
 
   if (mode === 'bookshelf') {
-    studio.ensurePanoramaAssets?.({ evening });
     const shelfPose = studio.getBookcaseFocusPose?.();
     if (shelfPose) setGoalFromPose(shelfPose);
   } else if (mode === 'orbit') {
-    studio.ensurePanoramaAssets?.({ evening });
     goalOrbitCenter.copy(PANORAMA_ORBIT_CENTER);
     goalSpherical.set(12.2, 1.12, -0.40);
   }
@@ -1301,10 +1311,13 @@ export function createMacbookStudioRenderer({
   snapCameraToGoal();
   renderer.shadowMap.needsUpdate = true;
   renderSingleFrame();
+  firstFrameDone = true;
   onFirstFrame();
+  maybeNotifySceneReady();
   wake();
 
   return {
+    hasAsyncSceneReady: !sceneReadyFired,
     setMode,
     setLidOpen,
     isLidOpen: () => lidOpen,

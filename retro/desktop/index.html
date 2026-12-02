@@ -17,7 +17,6 @@ permalink: /retro/desktop/
 {% assign blog_url = site.preview_blog_url | default: site_id.blog_url | default: 'https://blog.tang.cat/' %}
 {% assign github_url = site_id.github_url | default: 'https://github.com/tl2cents' %}
 {% assign asset_version = site.time | date: '%s' %}
-{% include bundle-hashes.liquid %}
 <!DOCTYPE html>
 <html lang="en" data-desktop-locked="true">
 <head>
@@ -85,7 +84,7 @@ permalink: /retro/desktop/
         this.art.append(image); canvas.append(this.art);
       } };
       bootstrap.ready = new Promise(resolve => {
-        const timer = setTimeout(() => finish(false), 12000);
+        const timer = setTimeout(() => finish(false), 60000);
         const finish = ok => {
           if (bootstrap.status !== 'loading') return;
           clearTimeout(timer); image.onload = image.onerror = null;
@@ -106,8 +105,8 @@ permalink: /retro/desktop/
     })();
   </script>
   <link rel="icon" href="{{ '/assets/images/retro-icon.svg' | relative_url }}" type="image/svg+xml">
-  <link rel="stylesheet" href="{{ '/assets/vendor/xterm/xterm.css' | relative_url }}?v={{ terminal_bundle_v }}" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="{{ '/assets/vendor/xterm/xterm.css' | relative_url }}?v={{ terminal_bundle_v }}"></noscript>
+  <link rel="stylesheet" href="{{ '/assets/vendor/xterm/xterm.css' | relative_url }}?v={{ asset_version }}">
+  <link rel="modulepreload" href="{{ '/assets/js/terminal-renderer.bundle.mjs' | relative_url }}?v={{ asset_version }}">
   <!-- Jekyll combines the source styles in their original cascade order. -->
   <link rel="stylesheet" href="{{ '/assets/css/scene-desktop.css' | relative_url }}?v={{ asset_version }}">
   <script id="desktop-app-labels" type="application/json">{{ cfg.apps | jsonify }}</script>
@@ -120,9 +119,9 @@ permalink: /retro/desktop/
   <script src="{{ '/assets/js/desktop-world.js' | relative_url }}?v={{ asset_version }}" defer></script>
   <script src="{{ '/assets/js/lock-pattern.js' | relative_url }}?v={{ asset_version }}" defer></script>
   <script src="{{ '/assets/js/desktop-lock.js' | relative_url }}?v={{ asset_version }}" defer></script>
-  <script src="{{ '/assets/js/pixi-study-loader.js' | relative_url }}?v={{ pixi_bundle_v }}" defer></script>
+  <script src="{{ '/assets/js/pixi-study-loader.js' | relative_url }}?v={{ asset_version }}" defer></script>
   <script src="{{ '/assets/js/terminal-engine.js' | relative_url }}?v={{ asset_version }}" defer></script>
-  <script src="{{ '/assets/js/terminal-ui.js' | relative_url }}?v={{ terminal_bundle_v }}" defer></script>
+  <script src="{{ '/assets/js/terminal-ui.js' | relative_url }}?v={{ asset_version }}" defer></script>
 </head>
 <body>
   {% include scene-icons.svg %}
@@ -324,7 +323,7 @@ permalink: /retro/desktop/
             </div>
             <figure class="portrait-pinned" aria-label="{{ cfg.about_me.portrait.alt }}">
               {% include portrait-clip.html %}
-              <img src="{{ cfg.about_me.portrait.src | relative_url }}" alt="{{ cfg.about_me.portrait.alt }}" width="122" height="146" loading="lazy" decoding="async">
+              <img src="{{ cfg.about_me.portrait.src | relative_url }}" alt="{{ cfg.about_me.portrait.alt }}" width="122" height="146">
             </figure>
           </div>
           <div class="welcome-shortcuts personal-actions">
@@ -485,7 +484,7 @@ permalink: /retro/desktop/
                      data-highlights-zh='{{ proj.highlights_zh | jsonify }}'>
               <div class="project-card-visual">
                 {% if proj.preview_logo %}
-                <img class="project-card-logo" src="{{ proj.preview_logo | relative_url }}" alt="" width="150" height="40" loading="lazy" decoding="async">
+                <img class="project-card-logo" src="{{ proj.preview_logo | relative_url }}" alt="" width="150" height="40">
                 {% else %}
                 <svg class="project-lock-emblem" viewBox="0 0 180 108" aria-hidden="true">
                   <defs>
@@ -660,7 +659,7 @@ permalink: /retro/desktop/
           <div class="ai-gallery-inspector">
             <div class="ai-stage-viewport">
               <video id="ai-stage-video" controls loop muted playsinline preload="metadata" hidden></video>
-              <img id="ai-stage-img" src="{{ ai_gallery[0].src | relative_url }}" alt="{{ ai_gallery[0].title_en | escape }}" loading="lazy" decoding="async">
+              <img id="ai-stage-img" src="{{ ai_gallery[0].src | relative_url }}" alt="{{ ai_gallery[0].title_en | escape }}" decoding="async">
               <span class="ai-video-model-pill" id="ai-video-model-pill" hidden>Model: {{ ai_gallery[0].model }}</span>
             </div>
 
@@ -857,8 +856,26 @@ permalink: /retro/desktop/
   {% include desktop-lock.html %}
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      document.documentElement.dataset.desktopReady = 'true';
-      if (window.parent !== window) window.parent.postMessage({ type: 'tang:desktop-ready' }, location.origin);
+      const bootTasks = [
+        window.TangSceneBootstrap?.ready,
+        window.TangSceneAtlas?.preloadThumbnails?.(),
+        window.TangTerminal?.preload?.(),
+      ].filter(Boolean);
+      const markReady = () => {
+        if (document.documentElement.dataset.desktopReady === 'true') return;
+        document.documentElement.dataset.desktopReady = 'true';
+        if (window.parent !== window) window.parent.postMessage({ type: 'tang:desktop-ready' }, location.origin);
+        window.TangSceneAtlas?.preloadWallpapers?.();
+      };
+      if (!bootTasks.length) {
+        markReady();
+        return;
+      }
+      const fallbackTimer = setTimeout(markReady, 15000);
+      Promise.allSettled(bootTasks).then(() => {
+        clearTimeout(fallbackTimer);
+        markReady();
+      });
     }, { once: true });
   </script>
 </body>

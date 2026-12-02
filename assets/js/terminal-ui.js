@@ -2,22 +2,43 @@
 (() => {
   "use strict";
   function createLazyTerminal({ panel, host, status, engine, load, readStyle, requestFrame, onThemeChange }) {
-    let modulePromise = null, controller = null, creating = null;
+    let modulePromise = null, resolvedModule = null, controller = null, creating = null;
     const visible = () => !panel.hidden && host.clientWidth > 0 && host.clientHeight > 0;
+    function fetchModule() {
+      if (resolvedModule) return Promise.resolve(resolvedModule);
+      if (!modulePromise) {
+        try {
+          modulePromise = Promise.resolve(load()).then(renderer => {
+            resolvedModule = renderer;
+            return renderer;
+          }).catch(err => {
+            modulePromise = null;
+            throw err;
+          });
+        } catch (err) {
+          modulePromise = null;
+          return Promise.reject(err);
+        }
+      }
+      return modulePromise;
+    }
     async function ensure() {
       if (!visible()) return null;
       if (controller) return controller;
       if (creating) return creating;
-      status.hidden = false; status.textContent = "Loading terminal…";
+      if (!resolvedModule) {
+        status.hidden = false; status.textContent = "Loading terminal…";
+      }
       creating = (async () => {
         try {
-          const renderer = await (modulePromise ||= load());
+          const renderer = resolvedModule || await fetchModule();
           if (!visible()) { status.hidden = true; return null; }
           controller = renderer.create({ host, status, engine, readStyle, visible, requestFrame, onThemeChange });
           status.hidden = true; status.textContent = "";
           return controller;
         } catch (_) {
           modulePromise = null;
+          resolvedModule = null;
           status.textContent = "Terminal could not load. Reopen to retry.";
           status.hidden = false;
           return null;
@@ -26,6 +47,7 @@
       return creating;
     }
     return {
+      preload() { return fetchModule().catch(() => null); },
       async focus() { const current = await ensure(); if (visible()) current?.focus(); },
       refresh() { if (controller) controller.refresh(); },
       setPreset(preset) { if (controller?.setPreset) controller.setPreset(preset); },
@@ -161,6 +183,7 @@
   new ResizeObserver(() => { if (!panel.hidden) loader.initialized ? loader.refresh() : loader.focus(); }).observe(host);
   document.fonts?.ready.then(() => loader.refresh());
   window.TangTerminal = Object.freeze({
+    preload: () => loader.preload(),
     focus: () => loader.focus(),
     setTheme: next => {
       const normalized = normalizeTheme(next);

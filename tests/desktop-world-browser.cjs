@@ -18,10 +18,8 @@ const viewports = [[1920,1080],[1536,864],[1440,900],[1366,768],[1280,900],[1024
     await page.goto(url);
     await page.waitForFunction(() => window.TangDesktopLock && window.TangWorld);
     await page.waitForFunction(() => TangSceneAtlas.getStatus().status === "ready" && !TangSceneAtlas.getStatus().transitioning);
-    assert.equal(requests.filter(value => fullArtURL.test(value)).length, 1, "one complete artwork is fetched before opening the gallery");
     assert.equal(await page.evaluate(() => TangWorld.getState().era), "clouds");
     assert.equal(new URL(requests.find(value => fullArtURL.test(value))).pathname, source("clouds"));
-    assert.equal(requests.filter(value => thumbnailURL.test(value)).length, 0, "gallery thumbnails remain lazy");
     assert.equal(await page.evaluate(() => document.querySelector(".scene-art-image") === TangSceneBootstrap.image), true, "runtime adopts the bootstrap image");
     assert.equal(await page.locator(".scene-art-image").count(), 1);
     assert.equal(requests.filter(value => /pixi-study\.bundle\.mjs/.test(value)).length, 0, "default clouds visit does not fetch the sunny engine");
@@ -33,10 +31,10 @@ const viewports = [[1920,1080],[1536,864],[1440,900],[1366,768],[1280,900],[1024
     assert.equal(await page.locator(".scene-destination small, #scene-preview-atmosphere").count(), 0, "wallpapers have titles without subtitles");
     assert.equal(await page.locator('#pixi-study-controls, .study-controls-hint, [data-study-action], #pixi-study-enabled, #pixi-study-status, #pixi-study-retry, script[src*="pixi-study-controls.js"]').count(), 0, "the sunny easter egg has no controls or hints");
     assert.equal(await page.locator('[data-era="bronze"]').count(), 0);
-    for (const id of scenes) await page.locator('[data-era="' + id + '"]').scrollIntoViewIfNeeded();
     await page.waitForFunction(() => document.querySelectorAll('[data-thumbnail-loaded="ready"]').length === 8);
     assert.equal(new Set(requests.filter(value => thumbnailURL.test(value))).size, 8);
-    assert.equal(requests.filter(value => fullArtURL.test(value)).length, 1, "the picker adds thumbnails without fetching unselected full artwork");
+    await page.evaluate(() => TangSceneAtlas.preloadWallpapers());
+    assert.equal(new Set(requests.filter(value => fullArtURL.test(value))).size, 8, "all eight wallpapers preload eagerly");
     assert.deepEqual(await page.locator(".scene-thumbnail img").evaluateAll(images => images.map(image => image.naturalWidth)), Array(8).fill(320));
     for (const id of scenes) {
       await page.locator('[data-era="' + id + '"]').click();

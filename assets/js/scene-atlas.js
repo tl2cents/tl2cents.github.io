@@ -46,15 +46,18 @@
   const landscape = window.matchMedia("(orientation: landscape) and (max-height: 500px)");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const imageBase = new URL("../images/", document.currentScript?.src || new URL("assets/js/scene-atlas.js", document.baseURI));
-  const fallbackURL = new URL("retro-city.svg", imageBase).href;
   const bootstrap = window.TangSceneBootstrap;
   const requests = new Map();
+  const decodedImages = new Map();
   let active = "clouds";
   let activeSource = "";
   let loadedVariant = "";
   let revision = 0;
   let status = "idle";
   let transition = null;
+  let preloadGeneration = 0;
+  let wallpapersPromise = null;
+  let initialPreloadQueued = false;
   const local = value => value?.[window.TangWorld?.getLanguage() || "en"] || value?.en || "";
   const canMove = () => !reduce.matches && root.dataset.motion !== "reduced" && !document.hidden;
   const getLayout = () => ({ mobile: compact.matches, landscape: landscape.matches, profile: landscape.matches ? "landscape" : compact.matches ? "mobile" : "desktop" });
@@ -72,21 +75,11 @@
   if (art.parentElement !== scene) scene.replaceChildren(art);
   scene.append(ambience);
 
-  function load(url) {
-    if (requests.has(url)) return requests.get(url);
-    if (bootstrap?.source === url && bootstrap.status !== "error") {
-      const request = bootstrap.ready.then(ok => {
-        if (!ok) throw new Error("Initial scene image unavailable");
-        return url;
-      });
-      requests.set(url, request);
-      request.catch(() => requests.delete(url));
-      return request;
-    }
-    const request = new Promise((resolve, reject) => {
+  function fetchImageOnce(url, timeoutMs = 60000) {
+    return new Promise((resolve, reject) => {
       const image = new Image();
       image.decoding = "async";
-      const timeout = window.setTimeout(() => finish(new Error("Scene image timed out")), 12000);
+      const timeout = window.setTimeout(() => finish(new Error("Scene image timed out")), timeoutMs);
       let settled = false;
       const finish = error => {
         if (settled) return;
@@ -94,12 +87,42 @@
         clearTimeout(timeout);
         image.onload = image.onerror = null;
         if (error) reject(error);
-        else resolve(url);
+        else resolve(image);
       };
-      image.onload = () => finish(image.naturalWidth ? null : new Error("Empty scene image"));
+      image.onload = () => {
+        if (!image.naturalWidth) {
+          finish(new Error("Empty scene image"));
+          return;
+        }
+        if (typeof image.decode === "function") {
+          image.decode().catch(() => {}).finally(() => finish(null));
+        } else {
+          finish(null);
+        }
+      };
       image.onerror = () => finish(new Error("Scene image unavailable"));
       image.src = url;
     });
+  }
+
+  function load(url) {
+    if (requests.has(url)) return requests.get(url);
+    if (bootstrap?.source === url && bootstrap.status !== "error") {
+      const request = bootstrap.ready.then(ok => {
+        if (!ok) throw new Error("Initial scene image unavailable");
+        if (bootstrap.image) decodedImages.set(url, bootstrap.image);
+        return url;
+      });
+      requests.set(url, request);
+      request.catch(() => requests.delete(url));
+      return request;
+    }
+    const request = fetchImageOnce(url)
+      .catch(() => new Promise(resolve => window.setTimeout(resolve, 120)).then(() => fetchImageOnce(url)))
+      .then(image => {
+        decodedImages.set(url, image);
+        return url;
+      });
     requests.set(url, request);
     request.catch(() => requests.delete(url));
     return request;
@@ -170,6 +193,7 @@
   function showImage(url, token) {
     if (token !== revision) return;
     settleTransition();
+    root.style.removeProperty("--scene-bootstrap-image");
     const previous = art.lastElementChild;
     const image = bootstrap?.source === url && bootstrap.status === "ready" ? bootstrap.image : document.createElement("img");
     image.className = "scene-art-image";
@@ -195,14 +219,30 @@
   function showFallback(token) {
     if (token !== revision) return;
     settleTransition();
+    const definition = definitions[active] || definitions.clouds;
     const fallback = document.createElement("div");
     fallback.className = "scene-art-fallback";
     fallback.dataset.scene = active;
-    fallback.style.backgroundImage = `url("${fallbackURL}")`;
+    fallback.style.backgroundImage = `radial-gradient(circle at 50% 38%, ${definition.accent}55, ${definition.background} 82%)`;
     art.replaceChildren(fallback);
     activeSource = "";
     setStatus("fallback");
     window.dispatchEvent(new CustomEvent("tang:scene-art-ready", { detail: { era: active, fallback: true } }));
+  }
+
+  function preloadWallpapers() {
+    const gen = ++preloadGeneration;
+    const mobile = compact.matches;
+    const queue = Object.keys(definitions).filter(id => id !== active).map(id => source(id, mobile));
+    let idx = 0;
+    const worker = async () => {
+      while (gen === preloadGeneration && idx < queue.length) {
+        const nextUrl = queue[idx++];
+        try { await load(nextUrl); } catch (_) {}
+      }
+    };
+    wallpapersPromise = Promise.all(Array.from({ length: Math.min(3, queue.length) }, worker));
+    return wallpapersPromise;
   }
 
   async function activate(id, force = false) {
@@ -237,48 +277,53 @@
       showImage(url, token);
       setStatus("ready");
       window.dispatchEvent(new CustomEvent("tang:scene-art-ready", { detail: { era: id, source: url, fallback: false } }));
-    } catch (_) { showFallback(token); }
+    } catch (_) {
+      showFallback(token);
+    } finally {
+      if (!initialPreloadQueued) {
+        initialPreloadQueued = true;
+        preloadWallpapers();
+      }
+    }
   }
 
   function loadThumbnail(button) {
-    if (button.dataset.thumbnailLoaded) return;
+    if (button._thumbPromise) return button._thumbPromise;
     const image = button.querySelector("img");
-    if (!image) return;
+    if (!image) return Promise.resolve();
     button.dataset.thumbnailLoaded = "loading";
     // Small gallery images remain separate from full and mobile scene artwork.
-    load(thumbnailSource(button.dataset.era)).then(url => {
+    button._thumbPromise = load(thumbnailSource(button.dataset.era)).then(url => {
       image.src = url;
       button.dataset.thumbnailLoaded = "ready";
     }).catch(() => {
       image.hidden = true;
       button.dataset.thumbnailLoaded = "fallback";
     });
+    return button._thumbPromise;
   }
   const galleryButtons = [...document.querySelectorAll(".scene-destination[data-era]")];
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      loadThumbnail(entry.target);
-      observer.unobserve(entry.target);
-    }), { rootMargin: "48px" });
-    galleryButtons.forEach(button => observer.observe(button));
-  } else if ($("window-world")) {
-    const loadVisible = () => { if (!$("window-world").hidden) galleryButtons.forEach(loadThumbnail); };
-    new MutationObserver(loadVisible).observe($("window-world"), { attributes: true, attributeFilter: ["hidden"] });
-    loadVisible();
+  let thumbnailsPromise = null;
+  function preloadThumbnails() {
+    return (thumbnailsPromise ||= Promise.allSettled(galleryButtons.map(loadThumbnail)));
   }
+  preloadThumbnails();
 
   document.addEventListener("visibilitychange", updateMotion);
   window.addEventListener("tang:motion-changed", updateMotion);
   reduce.addEventListener("change", updateMotion);
   new MutationObserver(updateMotion).observe(root, { attributes: true, attributeFilter: ["data-motion"] });
-  const updateLayout = () => activate(active);
+  const updateLayout = () => {
+    activate(active);
+    preloadWallpapers();
+  };
   compact.addEventListener("change", updateLayout);
-  landscape.addEventListener("change", updateLayout);
+  landscape.addEventListener("change", () => activate(active));
   window.addEventListener("tang:world-language-changed", renderLanguage);
   $("scene-retry")?.addEventListener("click", () => activate(active, true));
   window.TangSceneAtlas = {
     definitions, activate, getLayout, refreshLanguage: renderLanguage,
+    preloadThumbnails, preloadWallpapers,
     getStatus: () => ({ era: active, status, source: activeSource, ...getLayout(), moving: canMove(), transitioning: Boolean(transition) })
   };
 })();

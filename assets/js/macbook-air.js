@@ -127,7 +127,7 @@
   let loaderDismissed = false;
   let sceneReady = Boolean(mobile.matches);
   let loaderSoftTimer = 0;
-  const loaderHardTimer = studioLoader ? setTimeout(dismissStudioLoader, 3200) : 0;
+  const loaderHardTimer = studioLoader ? setTimeout(dismissStudioLoader, 18000) : 0;
 
   function setLoaderProgress(pct) {
     if (studioLoaderBar?.style?.setProperty) {
@@ -152,12 +152,12 @@
       return;
     }
     if (sceneReady) {
-      setLoaderProgress(0.74);
+      setLoaderProgress(0.76);
       if (studioLoader && !loaderSoftTimer) {
-        loaderSoftTimer = setTimeout(dismissStudioLoader, 1200);
+        loaderSoftTimer = setTimeout(dismissStudioLoader, 12000);
       }
     } else if (loaded) {
-      setLoaderProgress(0.58);
+      setLoaderProgress(0.62);
     }
   }
 
@@ -553,6 +553,9 @@
             initialLidOpen: true,
             bookConfig,
             onFirstFrame: () => {
+              setLoaderProgress(0.48);
+            },
+            onSceneReady: () => {
               sceneReady = true;
               checkStudioReady();
             },
@@ -589,7 +592,9 @@
             onStateChange: () => syncLidLabels(),
           });
           root.dataset.studioReady = 'true';
-          sceneReady = true;
+          if (!studio3D?.hasAsyncSceneReady) {
+            sceneReady = true;
+          }
           updatePreferences();
           updateView();
           checkStudioReady();

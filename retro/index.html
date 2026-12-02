@@ -4,7 +4,6 @@ title: Tang OS · Interactive Desktop Studio
 permalink: /retro/
 ---
 {% assign asset_version = site.time | date: '%s' %}
-{% include bundle-hashes.liquid %}
 <!DOCTYPE html>
 <html lang="en" data-computer-view="overview" data-studio-ready="false" data-studio-loading="true" data-lid-open="true">
 <head>
@@ -23,14 +22,7 @@ permalink: /retro/
       document.documentElement.lang = lang;
       document.documentElement.dataset.theme = preference === 'dark' || (preference !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
       // Phones skip the WebGL studio: the desktop lives on a playful 2.5D "phone on the desk" scene instead.
-      if (matchMedia('(max-width: 760px)').matches) {
-        document.documentElement.dataset.phoneDesk = 'true';
-      } else {
-        const preload = document.createElement('link');
-        preload.rel = 'modulepreload';
-        preload.href = '{{ "/assets/js/macbook-studio.bundle.mjs" | relative_url }}?v={{ studio_bundle_v }}';
-        document.head.appendChild(preload);
-      }
+      if (matchMedia('(max-width: 760px)').matches) document.documentElement.dataset.phoneDesk = 'true';
     })();
   </script>
   <link rel="icon" href="{{ '/assets/images/retro-icon.svg' | relative_url }}" type="image/svg+xml">
@@ -39,7 +31,7 @@ permalink: /retro/
   <script src="{{ '/assets/js/macbook-air.js' | relative_url }}?v={{ asset_version }}" defer></script>
   <script type="module">
     // Lazy-load the WebGL studio only on wide screens (phones get the lightweight phone-on-desk scene)
-    const bundleUrl = '{{ "/assets/js/macbook-studio.bundle.mjs" | relative_url }}?v={{ studio_bundle_v }}';
+    const bundleUrl = '{{ "/assets/js/macbook-studio.bundle.mjs" | relative_url }}?v={{ asset_version }}';
     const compact = matchMedia('(max-width: 760px)');
     let requested = false;
     const load = () => {

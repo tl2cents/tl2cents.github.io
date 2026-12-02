@@ -64,12 +64,12 @@ export function applyWarmCraftShading(
   if (!material || material.userData?.warmCraftApplied) return material;
   const calibratedStrength = Math.min(0.075, rimStrength * 0.42);
   const rimCol = new Color(rimColor);
+  const cacheKey = `warm-craft-${rimCol.getHexString()}-${calibratedStrength.toFixed(3)}-${rimPower.toFixed(2)}`;
   material.userData = {
     ...material.userData,
     warmCraftApplied: true,
   };
-  // All three rim parameters are uniforms with identical GLSL source, so share one program key per material class.
-  material.customProgramCacheKey = () => 'warm-craft-v1';
+  material.customProgramCacheKey = () => cacheKey;
   material.onBeforeCompile = shader => {
     shader.uniforms.uCraftRimColor = { value: rimCol };
     shader.uniforms.uCraftRimStrength = { value: calibratedStrength };

@@ -107,10 +107,14 @@ test("the three retained wallpapers remain byte-identical to the approved artwor
   }
 });
 
-test("initial art is on demand, gallery is lazy, and future is explorable without resetting theme", { skip: !chromium }, async t => {
+test("initial art, gallery thumbnails, and all wallpapers preload eagerly, and future is explorable without resetting theme", { skip: !chromium }, async t => {
   const { page, requests, errors } = await launch(t);
   await ready(page);
-  assert.deepEqual(requests, [source("clouds")]);
+  await page.evaluate(() => Promise.all([TangSceneAtlas.preloadThumbnails(), TangSceneAtlas.preloadWallpapers()]));
+  assert.ok(requests.includes(source("clouds")));
+  await page.waitForFunction(() => document.querySelectorAll('[data-thumbnail-loaded="ready"]').length === 8);
+  assert.deepEqual(requests.filter(file => file.endsWith("-thumb.webp")).sort(), Object.keys(expectedTitles).map(id => source(id, "-thumb")).sort());
+  assert.deepEqual([...new Set(requests.filter(file => fullArtPath.test(file)))].sort(), Object.keys(expectedTitles).map(id => source(id)).sort());
   await page.evaluate(() => TangWorld.travel("future"));
   await ready(page);
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
@@ -119,15 +123,11 @@ test("initial art is on demand, gallery is lazy, and future is explorable withou
   assert.equal(await page.locator("#world-future-message").count(), 0);
   assert.equal(await page.locator("#desktop").evaluate(node => node.classList.contains("world-future") || node.classList.contains("world-glitching")), false);
   await page.evaluate(() => document.getElementById("window-world").hidden = false);
-  for (const id of Object.keys(expectedTitles)) await page.locator('.scene-destination[data-era="' + id + '"]').scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => document.querySelectorAll('[data-thumbnail-loaded="ready"]').length === 8);
-  assert.deepEqual(requests.filter(file => file.endsWith("-thumb.webp")).sort(), Object.keys(expectedTitles).map(id => source(id, "-thumb")).sort());
-  assert.deepEqual(requests.filter(file => fullArtPath.test(file)), [source("clouds"), source("future")], "opening the gallery only loads its lightweight thumbnails");
   await page.evaluate(() => TangWorld.setLanguage("zh"));
   assert.deepEqual(await page.locator(".scene-destination b").allTextContents(), Object.values(expectedTitles).map(title => title.zh));
   await page.locator('.scene-destination[data-era="ice"]').click();
   await ready(page);
-  assert.match(await page.locator(".scene-art-image").getAttribute("src"), /\/atlas-minimal\/ice\.webp$/, "selecting a thumbnail requests full scene art");
+  assert.match(await page.locator(".scene-art-image").getAttribute("src"), /\/atlas-minimal\/ice\.webp$/, "selecting a thumbnail shows full scene art");
   await page.evaluate(() => TangWorld.recover());
   await ready(page);
   assert.equal(await page.evaluate(() => TangWorld.getState().era), "clouds");
@@ -160,7 +160,7 @@ test("mobile uses portrait art and shared viewport, with desktop fallback and re
     await route.fulfill({ contentType: "image/svg+xml", body: art });
   } });
   await ready(page);
-  assert.deepEqual(requests, [source("clouds", "-mobile")]);
+  assert.ok(requests.includes(source("clouds", "-mobile")));
   assert.equal(await page.locator("#world-scene").evaluate(node => node.parentElement.id), "world-mobile-stage");
   const geometry = await page.locator("#world-scene").boundingBox();
   assert.equal(geometry.width, 390);
@@ -172,7 +172,9 @@ test("mobile uses portrait art and shared viewport, with desktop fallback and re
   await page.waitForFunction(() => TangSceneAtlas.getStatus().status === "fallback");
   assert.equal(await page.locator(".scene-art-fallback").count(), 1);
   assert.equal(await page.locator(".scene-art img").count(), 0);
-  assert.equal(await page.locator(".scene-art-fallback").evaluate(node => getComputedStyle(node).backgroundImage), 'url("http://atlas.local/assets/images/retro-city.svg")');
+  const fallbackBg = await page.locator(".scene-art-fallback").evaluate(node => getComputedStyle(node).backgroundImage);
+  assert.match(fallbackBg, /radial-gradient/);
+  assert.doesNotMatch(fallbackBg, /retro-city\.svg/);
   assert.match(await page.locator("#scene-load-status").textContent(), /Wallpaper unavailable/);
   failFuture = false;
   await page.evaluate(() => document.getElementById("scene-retry").click());
@@ -240,7 +242,7 @@ test("all sixteen real artworks decode and retained landmarks stay visible at ph
   const { page, requests, errors } = await launch(t, { realArt: true, reducedMotion: "reduce", viewport: { width: 391, height: 844 } });
   const landmarks = { present: [73, 54], future: [78, 64], clouds: [32.6, 22.5] };
   await ready(page);
-  assert.deepEqual(requests, [source("clouds", "-mobile")]);
+  assert.ok(requests.includes(source("clouds", "-mobile")));
   for (const [width, height] of [[391, 844], [320, 740], [844, 390], [667, 375]]) {
     await page.setViewportSize({ width, height });
     const landscape = width > height;
@@ -271,8 +273,7 @@ test("all sixteen real artworks decode and retained landmarks stay visible at ph
       assert.equal(new URL(result.source).pathname, source(id, width <= 760 ? "-mobile" : ""));
     }
   }
-  assert.equal(new Set(requests).size, 16, "All desktop and mobile artworks were exercised without loading gallery-only assets");
-  assert.ok(requests.every(file => fullArtPath.test(file)), "scene rendering never loads thumbnails");
+  assert.equal(new Set(requests.filter(file => fullArtPath.test(file))).size, 16, "All desktop and mobile artworks were exercised");
   assert.deepEqual(errors, []);
 });
 
@@ -316,6 +317,7 @@ test("final scene focal points and the point star remain visible in phone portra
 test("rotating a small phone changes composition without refetching the same asset", { skip: !chromium || fixtureOnly }, async t => {
   const { page, requests, errors } = await launch(t, { initialEra: "present", realArt: true, reducedMotion: "reduce", viewport: { width: 391, height: 844 } });
   await ready(page);
+  await page.evaluate(() => Promise.all([TangSceneAtlas.preloadThumbnails(), TangSceneAtlas.preloadWallpapers()]));
   const count = requests.length;
   await page.setViewportSize({ width: 667, height: 375 });
   await page.waitForFunction(() => document.documentElement.dataset.sceneLayout === "landscape");
