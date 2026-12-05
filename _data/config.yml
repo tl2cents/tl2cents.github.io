@@ -517,8 +517,8 @@ projects:
       repo_url: "https://github.com/MiniMax-AI/Research"
       repo_label: "MiniMax-AI/Research"
       preview_logo: "/assets/images/logos/minimax.svg"
-      summary_en: "I am a core contributor to the MiniMax Cyber Team’s automated cryptanalysis project. We built an agent pipeline that broke numerous former NIST candidates and recent cryptographic designs without human intervention."
-      summary_zh: "作为核心贡献者参与 MiniMax Cyber Team 的自动化密码分析项目。我们构建了一个自动化密码分析的 Agent流水线，在无人工干预的情况下攻破了众多 NIST 历史候选算法和前沿的密码学体制。"
+      summary_en: "I am **the first core contributor** to the MiniMax Cyber Team’s automated cryptanalysis project. We built an agent pipeline that broke numerous former NIST candidates and recent cryptographic designs without human intervention."
+      summary_zh: "我是 MiniMax Cyber Team 自动化密码分析项目的首位核心贡献者。我们构建了一个自动化密码分析的 Agent流水线，在无人工干预的情况下攻破了众多 NIST 历史候选算法和前沿的密码学体制。"
 
     - id: lock-game
       title_en: "The Most Complicated Lock Pattern Game"
@@ -759,7 +759,7 @@ academic:
       pinned: true
       text: I expect to complete my Ph.D. in **June 2027**. I'm looking for postdoctoral or other research positions in **LLM post-training, cryptography and AI, or cybersecurity**. If you find my research areas matching any opportunity, please feel free to contact me via email.
     - date: November, 2026
-      text: We released our automated cryptanalysis results found by a MiniMax internal model. See our technical reports in [MiniMax Research](https://github.com/MiniMax-AI/Research).
+      text: We released our automated cryptanalysis results found by a MiniMax internal model. I am **the first core contributor** to MiniMax’s automated cryptanalysis project. See our technical reports in [MiniMax Research](https://github.com/MiniMax-AI/Research).
     - date: July, 2026
       text: Our joint work on using LLM agents to discover vulnerabilities in cryptographic libraries will be presented at the **Black Hat USA 2026 Briefings**. See the [talk page](https://blackhat.com/us-26/briefings/schedule/index.html#breaking-the-unbreakable-dismantling-the-myth-of-trusted-cryptographic-libraries-on-demand-only-53162) for details.
   #   - date: 2025

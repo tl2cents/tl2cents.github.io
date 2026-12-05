@@ -513,7 +513,7 @@ permalink: /retro/desktop/
                 {% if proj.subtitle_en or proj.subtitle_zh %}
                 <p class="project-card-subtitle"{% unless proj.subtitle_en %} hidden{% endunless %}>{{ proj.subtitle_en }}</p>
                 {% endif %}
-                <p class="project-card-summary">{{ proj.summary_en }}</p>
+                <p class="project-card-summary">{{ proj.summary_en | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
                 <div class="project-card-footer">
                   {% if proj.stack and proj.stack.size > 0 %}
                   <div class="project-stack-inline">
@@ -554,7 +554,7 @@ permalink: /retro/desktop/
                 </div>
                 <div class="ql-metrics-row" id="ql-project-metrics" hidden></div>
               </div>
-              <p class="ql-summary" id="ql-project-summary">{{ projects[0].summary_en }}</p>
+              <p class="ql-summary" id="ql-project-summary">{{ projects[0].summary_en | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
               <ul class="ql-highlights" id="ql-project-highlights" hidden></ul>
               <div class="ql-stack-row" id="ql-project-stack" hidden></div>
               <footer class="ql-actions">
